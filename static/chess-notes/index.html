@@ -367,12 +367,12 @@
 
   <p class="eyebrow">個人棋譜研究 · self-coaching · chess.com @TebanKuo</p>
   <h1>Chess Study<br>Field Notes</h1>
-  <p class="lede">固定開局repertoire + 180盤chess.com對局的Stockfish引擎診斷，整理成的自學教材。<b>持續擴充中</b>：之後貼的教學影片摘錄會整理進「影片筆記」章節，開局repertoire確定後也會回來精簡。</p>
+  <p class="lede">固定開局repertoire + chess.com實戰對局的Stockfish引擎診斷，整理成的自學教材。目前4個主力開局(King's Gambit/Vienna/London/Sicilian)都已經有完整歷史的引擎分析，不只是180盤的初步樣本。<b>持續擴充中</b>：之後貼的教學影片摘錄會整理進「影片筆記」章節，開局repertoire確定後也會回來精簡。</p>
 
   <div class="legend">
     <div class="legend-title">標記說明</div>
     <div class="legend-item"><span class="pill theory">開局理論</span> 標準變化線與核心想法</div>
-    <div class="legend-item"><span class="pill data">引擎分析</span> 來自Stockfish對180盤實戰的統計</div>
+    <div class="legend-item"><span class="pill data">引擎分析</span> 來自Stockfish對實戰對局的統計(180盤整體診斷，或個別開局完整歷史)</div>
     <div class="legend-item"><span class="pill weak">待修正</span> 分析抓到的具體弱點</div>
     <div class="legend-item"><span class="pill todo">待補充 / 影片筆記</span> 來自之後貼的教學影片摘錄，持續累積中</div>
   </div>
@@ -381,11 +381,11 @@
     <div class="card-head"><h3>這份教材怎麼用</h3><span class="pill todo">導覽</span></div>
     <p class="soft" style="margin-bottom:10px;">目錄分四個模組，不是按難度排的：</p>
     <ol style="margin:0 0 14px; padding-left:20px; color:var(--ink-soft); font-size:14px; line-height:1.7;">
-      <li><b style="color:var(--ink)">Module 1-2（第01～11節）</b>是目前鎖定的8個開局候選(白方4+黑方4)，各含核心變化線、關鍵想法、Anki風格記憶卡。</li>
-      <li><b style="color:var(--ink)">Module 3（第12～14節）</b>是180盤實戰的引擎診斷報告——這部分才是self-coaching的核心，告訴你實際犯錯的pattern是什麼，不是靠印象猜。</li>
-      <li><b style="color:var(--ink)">Module 4（第15節）</b>現在是空的，之後貼教學影片摘錄進來，會整理成一節一節補進這裡。</li>
+      <li><b style="color:var(--ink)">Module 1-2（第01～11節）</b>是目前鎖定的8個開局候選(白方4+黑方4)，各含核心變化線、關鍵想法、Anki風格記憶卡；其中King's Gambit、Vienna、London、Sicilian這4個已經各自補上完整歷史的引擎分析跟blunder pattern深挖，不是只有理論。</li>
+      <li><b style="color:var(--ink)">Module 3（第12～14節）</b>是180盤跨開局的引擎診斷報告——這部分是self-coaching最早的核心發現，告訴你實際犯錯的pattern是什麼，不是靠印象猜。Module 1-2裡個別開局的深挖分析是在這個基礎上往下延伸。</li>
+      <li><b style="color:var(--ink)">Module 4（第15節起）</b>第15節已經有一份從教學影片整理的戰術動機詞彙表，第16節是目前的空白待補充節，之後貼教學影片摘錄進來會繼續加新章節。</li>
     </ol>
-    <div class="rule-box"><b>目前的結論先記住：</b>中局blunder(68%)遠多於開局失誤(16%)——開局repertoire要鎖定，但真正該花時間的是戰術計算訓練，不是背更多變化線。</div>
+    <div class="rule-box"><b>目前的結論先記住：</b>中局blunder(68%)遠多於開局失誤(16%)——開局repertoire要鎖定，但真正該花時間的是戰術計算訓練，不是背更多變化線。四個開局個別深挖後，這個結論又更具體：常常不是不知道該下什麼，是盤面已經給了更好的選項(吃子、將軍、中心兵)，卻因為照著計畫走而沒停下來重新確認。</div>
   </div>
 
   <div class="module-band">開局 <span class="arrow">→</span> <b>Module 1 — 白方</b> <span class="arrow">·</span> 第01～06節</div>
@@ -396,22 +396,22 @@
       <h2><span class="sec-num">01 /</span> <b>白方總覽</b></h2>
       <span class="pill theory">開局理論</span>
     </div>
-    <p class="soft">4個候選，依180盤實戰數據排序(blunder率越低越好)：</p>
+    <p class="soft">5個候選，依完整歷史對局的引擎分析排序(blunder率越低越好)：</p>
     <div class="fam-grid">
       <div class="fam-row">
         <div class="fam-rank">1</div>
-        <div><div class="fam-name">King's Gambit</div><div class="fam-desc">1.e4 e5 2.f4 — 你實戰最常用，31局15/16/0，blunder率2.35/局</div></div>
-        <div class="fam-tag">實戰驗證</div>
+        <div><div class="fam-name">King's Gambit</div><div class="fam-desc">1.e4 e5 2.f4 — 你實戰最常用，完整歷史39局46.2%勝率，blunder率2.54/局(開局階段比例最高，28%)</div></div>
+        <div class="fam-tag">歷史驗證(39局)</div>
       </div>
       <div class="fam-row">
         <div class="fam-rank">2</div>
-        <div><div class="fam-name">Vienna Gambit</div><div class="fam-desc">1.e4 e5 2.Nc3 Nf6 3.f4 — 正確含Nc3的少數局，11局，blunder率3.55/局(樣本小)</div></div>
-        <div class="fam-tag">常跟上面搞混</div>
+        <div><div class="fam-name">London System</div><div class="fam-desc">1.d4 d5 2.Nf3 Nf6 3.Bf4 — 完整歷史234局53%勝率，blunder率3.00/局，但近180局樣本幾乎沒出現，2025年只剩4局</div></div>
+        <div class="fam-tag">歷史驗證(234局)</div>
       </div>
       <div class="fam-row">
         <div class="fam-rank">3</div>
-        <div><div class="fam-name">London System</div><div class="fam-desc">1.d4 d5 2.Nf3 Nf6 3.Bf4 — 2024-2025歷史234局53%勝率/blunder率3.00，但近180局樣本幾乎沒出現，2025年只剩4局</div></div>
-        <div class="fam-tag">歷史驗證(234局)</div>
+        <div><div class="fam-name">Vienna Gambit</div><div class="fam-desc">1.e4 e5 2.Nc3 Nf6 3.f4 — 完整歷史165盤(正確含Nc3的局)50.3%勝率，blunder率3.16/局</div></div>
+        <div class="fam-tag">歷史驗證(165局)</div>
       </div>
       <div class="fam-row">
         <div class="fam-rank">4</div>
@@ -424,7 +424,7 @@
         <div class="fam-tag">理論階段</div>
       </div>
     </div>
-    <div class="rule-box weak"><b>待決定：</b>目前5選4(最終要砍到3個)，King's Gambit因為是你實戰本能偏好、理論上也跟你的攻擊風格最搭，建議正式收編而不是當誤會處理。</div>
+    <div class="rule-box weak"><b>待決定：</b>目前5選4(最終要砍到3個)，King's Gambit因為是你實戰本能偏好、理論上也跟你的攻擊風格最搭，建議正式收編而不是當誤會處理。三個都已經有完整歷史分析，差距不大(2.54~3.16)，排序更多是參考，不是決定性的。</div>
   </section>
 
   <!-- 2 -->
@@ -474,6 +474,10 @@
         <li>該走<code class="move">Bxg7</code>白吃子(+393)，結果走<code class="move">O-O</code>，翻成-302</li>
       </ul>
       這跟第13節的反射推f4、第09節的過早出動皇后是同一條底層毛病——照表操課，沒有每一步重新確認盤面上有沒有更急的事。<b>實用規則：易位前先問自己「現在有沒有吃子或將軍的機會」。</b>
+      <div class="figure" style="margin-top:14px;">
+        <img src="assets/s02-blunder1.svg" alt="實際對局局面：White剛走完易位，漏掉Nxe4" loading="lazy">
+        <div class="figure-cap">4個案例之一：綠色箭頭是引擎建議的Nxe4，實際走的是O-O-O。</div>
+      </div>
     </div>
   </section>
 
@@ -518,6 +522,14 @@
         <li><b>②王在直接受攻擊時，逃跑格選錯</b>——兩個Kd2案例都是王被將軍/受攻擊下必須移動，但選的格子不是最佳的(該走Kd3卻走Kd2，一步之差從+1102翻成被將死；該走Kb3卻走Kd2，劣勢加倍)。這跟①不一樣，不是「沒處理威脅」，是「處理了但算錯格子」——純粹計算精度問題，呼應第12節中局計算才是瓶頸的結論。</li>
       </ul>
       <b>實用規則：</b>Vienna這邊看到黑棋騎士上d4，先停下來處理它，不要照抄「下一步該做什麼」的劇本；王如果非移動不可，花多一點時間確認是哪一格,別選最近的那一格。
+      <div class="figure" style="margin-top:14px;">
+        <img src="assets/s03-blunder2.svg" alt="實際對局局面：黑方騎士釘在d4，White沒直接處理" loading="lazy">
+        <div class="figure-cap">①的案例：黑棋騎士在d4(盤面中央偏左)，引擎建議Qd3正面處理，實際走的是O-O-O。</div>
+      </div>
+      <div class="figure" style="margin-top:14px;">
+        <img src="assets/s03-blunder1.svg" alt="實際對局局面：White王受將軍，逃跑格選錯" loading="lazy">
+        <div class="figure-cap">②的案例：王受攻擊必須移動，綠色箭頭是引擎建議的Kd3，實際走的是Kd2，一步之差被將死。</div>
+      </div>
     </div>
   </section>
 
@@ -592,6 +604,10 @@
       <b>深挖：fxe5這一步，100%都在第3手出事</b>——6個fxe5的blunder，全部都是同一個局面類型：黑方<b>沒有</b>吃f4兵(Declined，像2...Nc6、2...Bc5這種)，白方卻在第3手主動用f4兵吃掉黑方e5兵。這一吃，白方等於自己放棄了King's Gambit整個開局賴以生存的中心張力，換不到任何補償——引擎在全部6個案例都給一樣的建議：別吃，直接<code class="move">Nf3</code>或<code class="move">d3</code>正常出子，保留e4/f4這組兵。
       <p class="soft" style="margin:10px 0 0;">Qe2、b3這兩類棋步也在高風險清單上，但抽查後每個案例原因都不一樣(漏看具體戰術、不同局面)，沒有像fxe5這樣單一清楚的規則——這幾類比較適合當「中局要多算一步」的提醒，不是能一句話講完的規則。</p>
       <p style="margin:10px 0 0;"><b>實用規則：黑方沒吃f4兵時，別反射性地用f4兵吃e5——先確認這個交換是不是真的對自己有利。</b></p>
+      <div class="figure" style="margin-top:14px;">
+        <img src="assets/s06-blunder1.svg" alt="實際對局局面：King's Gambit Declined，第3手面對是否fxe5的選擇" loading="lazy">
+        <div class="figure-cap">6個案例的典型局面(黑方2...Nc6 Declined)：引擎建議Nf3保留中心張力，實際走的是fxe5。</div>
+      </div>
     </div>
     <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
     <div class="flashcards">
@@ -614,7 +630,7 @@
     <div class="fam-grid">
       <div class="fam-row">
         <div class="fam-rank">1</div>
-        <div><div class="fam-name">Sicilian Defense</div><div class="fam-desc">應1.e4 c5 — 你的主力，76局37/37/2，blunder率2.54/局(跟整體平均相近)</div></div>
+        <div><div class="fam-name">Sicilian Defense</div><div class="fam-desc">應1.e4 c5 — 你的主力，完整歷史332局49.7%勝率(165/160/7)，blunder率2.87/局</div></div>
         <div class="fam-tag">實戰驗證</div>
       </div>
       <div class="fam-row">
@@ -660,6 +676,14 @@
         <li><b>②Nd4這個跳馬動作沒先驗證戰術就跳</b>——2個案例都是黑方騎士跳上d4這個Sicilian經典格子，但那個當下盤面不支持這一跳，兩次都直接讓優勢翻盤超過1200分。Nd4是Sicilian很常見的佈局想法，但不是每次都成立，跳之前要先算清楚對方能不能反打。</li>
       </ul>
       <b>實用規則：</b>看到中心有兵可以直接吃，先吃再說，不要被將軍或換子這類「看起來更兇」的棋步分心；Nd4這招每次用之前都要重新算一遍，不能當成反射動作。
+      <div class="figure" style="margin-top:14px;">
+        <img src="assets/s08-blunder1.svg" alt="實際對局局面：黑方漏掉中心兵dxe5，改走Qa5+" loading="lazy">
+        <div class="figure-cap">①的案例：綠色箭頭是引擎建議的dxe5(白吃中心兵)，實際走的是Qa5+將軍。</div>
+      </div>
+      <div class="figure" style="margin-top:14px;">
+        <img src="assets/s08-blunder2.svg" alt="實際對局局面：黑方跳Nd4但戰術不成立" loading="lazy">
+        <div class="figure-cap">②的案例：引擎建議Na5穩健撤退，實際走的是Nd4，優勢直接翻盤。</div>
+      </div>
     </div>
     <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
     <div class="flashcards">
@@ -859,7 +883,7 @@
   </section>
 
   <footer>
-    資料來源：chess.com帳號TebanKuo最近180盤rapid對局(2026-11擷取) + Stockfish 19引擎分析 + 與Claude的開局研究對話。開局repertoire持續調整中，尚未鎖定最終的3+3版本。
+    資料來源：chess.com帳號TebanKuo最近180盤rapid對局(2026-11擷取，跨開局診斷) + King's Gambit/Vienna/London/Sicilian各自完整歷史對局(39/165/234/332局，個別開局深挖) + Stockfish 19引擎分析 + 與Claude的開局研究對話。開局repertoire持續調整中，尚未鎖定最終的3+3版本。
   </footer>
 
 </div>
