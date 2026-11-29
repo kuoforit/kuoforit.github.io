@@ -465,13 +465,23 @@
       <tr><td class="name">Qb3(皇后出動)</td><td>32次</td><td class="hl">21.9%</td></tr>
     </table>
     <div class="rule-box weak"><b>模式辨識：</b>基準線(全部棋步平均)是9.5%。London記好的自動化棋步(c3、Nf3)安全率很高，不是問題；真正出事的是<b>判斷題</b>——何時易位、易位後王怎麼走、車什麼時候該換位置、預防性棋步什麼時候該插、皇后幾時該出動——blunder率都是基準線的2-3倍。跟第09節Caro-Kann「過早出動皇后」是同一類毛病，只是在London這邊具體表現成王的安全判斷跟車的重新佈署時機。</div>
+    <div class="rule-box weak">
+      <b>深挖：O-O/O-O-O實際局面長怎樣</b>——抽查7個易位blunder、拿引擎重算正解，4/7個案例是同一條：<b>易位時機沒錯，錯在順序</b>。盤面已經出現吃子或將軍的機會，但因為易位是「計畫中下一步」就直接執行，沒先掃一眼有沒有更急的棋。
+      <ul class="plain" style="margin-top:10px;">
+        <li>該走<code class="move">Nxe4</code>白吃一子(+290)，結果走<code class="move">O-O-O</code>，優勢翻成-439</li>
+        <li>該走<code class="move">Bxg6+</code>將軍贏子(+484)，結果走<code class="move">O-O-O</code>，優勢歸零</li>
+        <li>該走<code class="move">cxd4</code>吃兵開線(+582)，結果走<code class="move">O-O</code>，翻成-134</li>
+        <li>該走<code class="move">Bxg7</code>白吃子(+393)，結果走<code class="move">O-O</code>，翻成-302</li>
+      </ul>
+      這跟第13節的反射推f4、第09節的過早出動皇后是同一條底層毛病——照表操課，沒有每一步重新確認盤面上有沒有更急的事。<b>實用規則：易位前先問自己「現在有沒有吃子或將軍的機會」。</b>
+    </div>
   </section>
 
   <!-- 3 -->
   <section id="s03">
     <div class="sec-head">
       <h2><span class="sec-num">03 /</span> <b>Vienna Gambit</b></h2>
-      <span class="pill theory">開局理論</span>
+      <span class="pill data">引擎分析 + 開局理論</span>
     </div>
     <p class="soft"><b>核心變化線</b></p>
     <p><code class="move">1.e4 e5 2.Nc3 Nf6 3.f4</code> — 核心手，注意跟King's Gambit(2.f4)的差別就是這個<b>先出Nc3</b>的動作。</p>
@@ -490,6 +500,24 @@
       <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>Vienna Gambit跟King's Gambit最關鍵的差別是哪一手？</div><div class="fc-a"><span class="tag">A·</span>Vienna先走2.Nc3，第3手才f4；King's Gambit第2手就直接f4，沒有Nc3</div></div>
       <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>黑方走3...d5時白方怎麼接？</div><div class="fc-a"><span class="tag">A·</span>4.fxe5 Nxe4 5.Nf3，用兵換發展速度</div></div>
       <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>如果覺得複雜棄子線記不住怎麼辦？</div><div class="fc-a"><span class="tag">A·</span>可以簡化成5.d3，保持結構穩健仍占發展優勢</div></div>
+    </div>
+    <p class="soft" style="margin-top:20px;"><b>引擎分析：165盤真正含Nc3的Vienna Gambit(2024-10~2026)</b></p>
+    <p class="soft">50.3%勝率(83勝78負4和)，平均每局3.16個blunder(比London的3.00更高)，69%發生在中局。跟London一樣先算每個棋步實際下了幾次再算真正blunder率，基準線10.6%：</p>
+    <table class="stat-table">
+      <tr><th>棋步類型</th><th>下了幾次</th><th>blunder率</th></tr>
+      <tr><td class="name">Kd2(國王步)</td><td>22次</td><td class="hl">36.4%</td></tr>
+      <tr><td class="name">Qd2(皇后步)</td><td>25次</td><td class="hl">28.0%</td></tr>
+      <tr><td class="name">Rd1(車步)</td><td>26次</td><td class="hl">23.1%</td></tr>
+      <tr><td class="name">Ke2(國王步)</td><td>13次</td><td class="hl">23.1%</td></tr>
+      <tr><td class="name">O-O-O長易位</td><td>66次</td><td class="hl">16.7%</td></tr>
+    </table>
+    <div class="rule-box weak">
+      <b>深挖發現兩條獨立的毛病：</b>
+      <ul class="plain" style="margin-top:10px;">
+        <li><b>①黑方騎士跳上d4沒處理</b>——抽查的8個案例裡有4個，盤面上都出現黑棋騎士釘死在d4格造成持續麻煩，但白方走的是<code class="move">Qd2</code>、<code class="move">O-O-O</code>這類「正常計畫」棋步，沒有直接面對那隻d4騎士(吃掉它、堵住它的退路、或至少算清楚它能叉到什麼)。這是Vienna特有的——London、Caro-Kann都沒看到這個特定結構反覆出現。</li>
+        <li><b>②王在直接受攻擊時，逃跑格選錯</b>——兩個Kd2案例都是王被將軍/受攻擊下必須移動，但選的格子不是最佳的(該走Kd3卻走Kd2，一步之差從+1102翻成被將死；該走Kb3卻走Kd2，劣勢加倍)。這跟①不一樣，不是「沒處理威脅」，是「處理了但算錯格子」——純粹計算精度問題，呼應第12節中局計算才是瓶頸的結論。</li>
+      </ul>
+      <b>實用規則：</b>Vienna這邊看到黑棋騎士上d4，先停下來處理它，不要照抄「下一步該做什麼」的劇本；王如果非移動不可，花多一點時間確認是哪一格,別選最近的那一格。
     </div>
   </section>
 
