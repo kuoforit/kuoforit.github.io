@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chess Study Field Notes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&display=swap');
+
+  /* Palette matched to kuoforit.github.io (risotto theme, tokyo-night-light) */
+  :root{
+    --ground:      #D5D6DB;
+    --surface:     #CBCCD1;
+    --surface-2:   #DFE0E5;
+    --line:        #343B5930;
+    --ink:         #343B59;
+    --ink-soft:    #4C505E;
+    --ink-faint:   #6B6E7C;
+
+    --level:       #34548A;
+    --level-soft:  #34548A22;
+    --confirm:     #485E30;
+    --confirm-soft:#485E301e;
+    --pending:     #965027;
+    --pending-soft:#96502720;
+    --reaction:    #8C4351;
+    --reaction-soft:#8C43511c;
+
+    --shadow: 0 1px 2px rgba(52,59,89,.08), 0 8px 24px -12px rgba(52,59,89,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:      #1A1B26;
+      --surface:     #212330;
+      --surface-2:   #2B2E42;
+      --line:        #A9B1D630;
+      --ink:         #C0CAF5;
+      --ink-soft:    #9AA5CE;
+      --ink-faint:   #7982B0;
+
+      --level:       #7AA2F7;
+      --level-soft:  #7AA2F724;
+      --confirm:     #9ECE6A;
+      --confirm-soft:#9ECE6A20;
+      --pending:     #E0AF68;
+      --pending-soft:#E0AF6822;
+      --reaction:    #F7768E;
+      --reaction-soft:#F7768E1e;
+
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:      #1A1B26;
+    --surface:     #212330;
+    --surface-2:   #2B2E42;
+    --line:        #A9B1D630;
+    --ink:         #C0CAF5;
+    --ink-soft:    #9AA5CE;
+    --ink-faint:   #7982B0;
+
+    --level:       #7AA2F7;
+    --level-soft:  #7AA2F724;
+    --confirm:     #9ECE6A;
+    --confirm-soft:#9ECE6A20;
+    --pending:     #E0AF68;
+    --pending-soft:#E0AF6822;
+    --reaction:    #F7768E;
+    --reaction-soft:#F7768E1e;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:'Fira Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:'Fira Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .layout{
+    display:grid;
+    grid-template-columns:196px minmax(0,760px);
+    gap:56px;
+    max-width:1012px;
+    margin:0 auto;
+    padding:72px 24px 120px;
+    align-items:start;
+  }
+  .wrap{ min-width:0; }
+
+  .toc{
+    position:sticky;
+    top:48px;
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    max-height:calc(100vh - 96px);
+    overflow-y:auto;
+  }
+  .toc-title{
+    font-family:'Fira Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--ink-faint);
+    margin:0 0 8px;
+  }
+  .toc-group-toggle{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    width:100%;
+    background:none;
+    border:none;
+    padding:10px 0 4px;
+    margin-top:10px;
+    font-family:'Fira Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-faint);
+    cursor:pointer;
+    opacity:.85;
+  }
+  .toc-group-toggle:hover{ opacity:1; color:var(--ink-soft); }
+  .toc-group-toggle:first-of-type{ margin-top:4px; }
+  .toc-group-toggle .chev{
+    display:inline-block;
+    transition:transform .15s ease;
+    color:var(--ink-faint);
+  }
+  .toc-group-toggle[aria-expanded="false"] .chev{ transform:rotate(-90deg); }
+  .toc-group-body{ display:flex; flex-direction:column; gap:1px; flex-shrink:0; }
+  .toc a{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    padding:5px 0 5px 10px;
+    border-left:2px solid transparent;
+    font-size:12.5px;
+    color:var(--ink-faint);
+    text-decoration:none;
+    line-height:1.4;
+  }
+  .toc a:hover{ color:var(--ink); }
+  .toc a.active{ color:var(--level); border-left-color:var(--level); font-weight:600; }
+  .toc .num{
+    font-family:'Fira Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-faint);
+    flex:0 0 auto;
+  }
+  .toc a.active .num{ color:var(--level); }
+  .toc-item-wrap{ display:flex; flex-direction:column; }
+  .toc-item-row{ display:flex; align-items:center; }
+  .toc-item-row a{ flex:1; min-width:0; }
+  .toc-sub-toggle{
+    background:none; border:none; cursor:pointer;
+    color:var(--ink-faint); font-size:11px; padding:4px 8px;
+    transition:transform .15s ease;
+  }
+  .toc-sub-toggle:hover{ color:var(--ink-soft); }
+  .toc-sub-toggle[aria-expanded="false"]{ transform:rotate(-90deg); }
+  .toc-sub{ flex-shrink:0; display:flex; flex-direction:column; margin:0 0 2px 12px; border-left:1px solid var(--line); padding-left:8px; }
+  .toc-sub a{ font-size:11.5px; padding:3px 0 3px 8px; color:var(--ink-faint); }
+  .toc-sub a:hover{ color:var(--ink-soft); }
+  .toc-sub a.active{ color:var(--level); }
+
+  @media (max-width:900px){
+    .layout{ grid-template-columns:1fr; padding-top:48px; }
+    .toc{ display:none; }
+  }
+
+  section{ scroll-margin-top:24px; margin-bottom:64px; }
+
+  .toolbar{
+    position:fixed; top:16px; right:16px; z-index:50;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .hud-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:6px 12px; border-radius:3px; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink);
+    font-family:'Fira Mono', ui-monospace, monospace; font-size:12px; letter-spacing:.04em;
+    cursor:pointer; box-shadow:var(--shadow);
+  }
+  .hud-btn:hover{ color:var(--level); border-color:var(--level); }
+  #theme-toggle{ padding:6px 9px; line-height:0; }
+  #theme-toggle svg{ display:block; }
+  @media (max-width:560px){
+    .toolbar{ top:8px; right:8px; gap:6px; }
+    .hud-btn{ padding:5px 10px; font-size:11px; }
+    #theme-toggle{ padding:5px 8px; }
+  }
+
+  .eyebrow{
+    font-family:'Fira Mono', monospace; font-size:11px; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--ink-faint); margin:0 0 14px;
+  }
+  h1{ font-size:36px; font-weight:700; letter-spacing:-0.01em; line-height:1.14; margin:0 0 14px; text-wrap:balance; }
+  .lede{ color:var(--ink-soft); font-size:16px; line-height:1.6; max-width:62ch; margin:0 0 8px; }
+  .lede b{ color:var(--ink); font-weight:600; }
+
+  .legend{
+    display:flex; flex-wrap:wrap; gap:10px; padding:16px 18px;
+    border:1px solid var(--line); border-radius:3px; background:var(--surface); margin-bottom:40px;
+  }
+  .legend-title{ width:100%; font-family:'Fira Mono', monospace; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); margin-bottom:4px; }
+  .legend-item{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); }
+
+  .module-band{
+    display:flex; align-items:center; gap:10px; margin:0 0 40px; padding:10px 16px;
+    border-radius:3px; background:var(--surface-2); border:1px solid var(--line);
+    font-family:'Fira Mono', monospace; font-size:11px; letter-spacing:.04em; color:var(--ink-soft); flex-wrap:wrap;
+  }
+  .module-band b{ color:var(--ink); }
+  .module-band .arrow{ color:var(--ink-faint); }
+
+  .pill{
+    display:inline-flex; align-items:center; gap:5px; font-family:'Fira Mono', monospace;
+    font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px 3px 8px;
+    border-radius:999px; border:1px solid currentColor; white-space:nowrap; flex:0 0 auto;
+  }
+  .pill::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:0 0 auto; }
+  .pill.theory{   color:var(--level);    background:var(--level-soft); }
+  .pill.data{     color:var(--confirm);  background:var(--confirm-soft); }
+  .pill.weak{     color:var(--reaction); background:var(--reaction-soft); }
+  .pill.todo{     color:var(--pending);  background:var(--pending-soft); }
+
+  h2{ font-family:'Fira Mono', monospace; font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); margin:0; }
+  h2 b{ color:var(--ink); }
+  .sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:24px; }
+  .sec-num{ font-family:'Fira Mono', monospace; font-size:11px; color:var(--ink-faint); }
+
+  h3{ font-size:17px; font-weight:600; margin:0 0 8px; letter-spacing:-.005em; }
+  p{ margin:0 0 14px; max-width:68ch; color:var(--ink); }
+  p.soft{ color:var(--ink-soft); }
+  ul.plain{ margin:0 0 14px; padding-left:20px; }
+  ul.plain li{ margin-bottom:6px; max-width:64ch; }
+
+  code.term{
+    font-family:'Fira Mono', monospace; font-weight:600; color:var(--level); background:var(--level-soft);
+    padding:1px 6px; border-radius:4px; font-size:.92em;
+  }
+  code.move{ font-family:'Fira Mono', monospace; font-weight:600; color:var(--ink); background:var(--surface-2); padding:1px 5px; border-radius:3px; font-size:.92em; }
+
+  .rule-box{ margin-top:18px; padding:14px 16px; background:var(--surface-2); border:1px solid var(--line); border-radius:3px; font-size:13.5px; color:var(--ink-soft); }
+  .rule-box b{ color:var(--ink); }
+  .rule-box.weak{ border-left:3px solid var(--reaction); }
+  .rule-box.good{ border-left:3px solid var(--confirm); }
+
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:3px; padding:20px 22px; margin-bottom:16px; }
+  .card:last-child{ margin-bottom:0; }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+  .card-head h3{ margin:0; }
+
+  .figure{ margin:18px 0; border:1px solid var(--line); border-radius:3px; overflow:hidden; background:var(--surface); }
+  .figure img{ display:block; width:100%; height:auto; }
+  .figure-cap{ padding:10px 14px; font-size:12.5px; color:var(--ink-soft); border-top:1px solid var(--line); line-height:1.5; }
+
+  /* ---------- opening-family overview strip ---------- */
+  .fam-grid{ display:grid; grid-template-columns:1fr; gap:0; border:1px solid var(--line); border-radius:3px; overflow:hidden; background:var(--surface); }
+  .fam-row{ display:grid; grid-template-columns:28px 1fr auto; gap:14px; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .fam-row:last-child{ border-bottom:none; }
+  .fam-rank{ font-family:'Fira Mono', monospace; font-size:14px; font-weight:700; color:var(--ink-faint); }
+  .fam-name{ font-weight:600; font-size:14.5px; }
+  .fam-desc{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+  .fam-tag{ font-family:'Fira Mono', monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); white-space:nowrap; }
+
+  /* ---------- flashcards ---------- */
+  .flashcards{ border:1px solid var(--line); border-radius:3px; overflow:hidden; background:var(--surface); }
+  .fc-row{ padding:14px 18px; border-bottom:1px solid var(--line); }
+  .fc-row:last-child{ border-bottom:none; }
+  .fc-q{ font-weight:600; color:var(--ink); margin-bottom:5px; font-size:14px; }
+  .fc-q .tag{ color:var(--level); font-family:'Fira Mono',monospace; font-size:10.5px; margin-right:6px; }
+  .fc-a{ color:var(--ink-soft); font-size:13.5px; line-height:1.55; }
+  .fc-a .tag{ color:var(--confirm); font-family:'Fira Mono',monospace; font-size:10.5px; margin-right:6px; }
+
+  /* ---------- stat table ---------- */
+  table.stat-table{ width:100%; border-collapse:collapse; font-size:13px; background:var(--surface); border:1px solid var(--line); border-radius:3px; overflow:hidden; margin-bottom:14px; }
+  table.stat-table th{ text-align:left; padding:10px 14px; background:var(--surface-2); color:var(--ink-faint); font-family:'Fira Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--line); }
+  table.stat-table td{ padding:10px 14px; border-bottom:1px solid var(--line); color:var(--ink-soft); }
+  table.stat-table tr:last-child td{ border-bottom:none; }
+  table.stat-table td.hl{ color:var(--reaction); font-weight:700; }
+  table.stat-table td.good{ color:var(--confirm); font-weight:700; }
+  table.stat-table td.name{ color:var(--ink); font-weight:600; }
+
+  .quote{ display:grid; gap:8px; padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--confirm); border-radius:0 3px 3px 0; margin-bottom:14px; }
+  .quote-meta{ display:flex; align-items:center; gap:8px; font-family:'Fira Mono', monospace; font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.05em; }
+  .quote-text{ font-style:italic; font-size:14.5px; color:var(--ink); line-height:1.6; }
+  .quote-note{ font-size:13px; color:var(--ink-soft); font-style:normal; margin-top:2px; }
+
+  footer{ margin-top:80px; padding-top:24px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-faint); line-height:1.7; }
+  footer b{ color:var(--ink-soft); }
+
+  @media (max-width:560px){
+    .wrap{ padding:48px 18px 100px; }
+    h1{ font-size:28px; }
+    .fam-row{ grid-template-columns:22px 1fr; }
+    .fam-tag{ grid-column:2; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="theme-toggle" class="hud-btn" type="button" aria-label="切換為深色模式"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+<div class="layout">
+
+<nav class="toc" aria-label="目錄">
+  <div class="toc-title">目錄</div>
+
+  <button class="toc-group-toggle" type="button" aria-expanded="true" aria-controls="tg-white">
+    <span>白方 · Module 1</span><span class="chev">▾</span>
+  </button>
+  <div class="toc-group-body" id="tg-white">
+    <a href="#s01"><span class="num">01</span>白方總覽</a>
+    <a href="#s02"><span class="num">02</span>London System</a>
+    <a href="#s03"><span class="num">03</span>Vienna Gambit</a>
+    <a href="#s04"><span class="num">04</span>Italian Game</a>
+    <a href="#s05"><span class="num">05</span>Richter-Veresov</a>
+    <a href="#s06"><span class="num">06</span>King's Gambit</a>
+  </div>
+
+  <button class="toc-group-toggle" type="button" aria-expanded="true" aria-controls="tg-black">
+    <span>黑方 · Module 2</span><span class="chev">▾</span>
+  </button>
+  <div class="toc-group-body" id="tg-black">
+    <a href="#s07"><span class="num">07</span>黑方總覽</a>
+    <a href="#s08"><span class="num">08</span>Sicilian Defense</a>
+    <a href="#s09"><span class="num">09</span>Caro-Kann Defense</a>
+    <a href="#s10"><span class="num">10</span>King's Indian</a>
+    <a href="#s11"><span class="num">11</span>Leningrad Dutch</a>
+  </div>
+
+  <button class="toc-group-toggle" type="button" aria-expanded="true" aria-controls="tg-diag">
+    <span>對局診斷 · Module 3</span><span class="chev">▾</span>
+  </button>
+  <div class="toc-group-body" id="tg-diag">
+    <a href="#s12"><span class="num">12</span>180盤引擎分析</a>
+    <a href="#s13"><span class="num">13</span>根因：反射推f4</a>
+    <a href="#s14"><span class="num">14</span>行動清單</a>
+  </div>
+
+  <button class="toc-group-toggle" type="button" aria-expanded="true" aria-controls="tg-video">
+    <span>影片筆記 · Module 4</span><span class="chev">▾</span>
+  </button>
+  <div class="toc-group-body" id="tg-video">
+    <a href="#s15"><span class="num">15</span>戰術動機詞彙表</a>
+    <a href="#s16"><span class="num">16</span>待補充</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <p class="eyebrow">個人棋譜研究 · self-coaching · chess.com @TebanKuo</p>
+  <h1>Chess Study<br>Field Notes</h1>
+  <p class="lede">固定開局repertoire + 180盤chess.com對局的Stockfish引擎診斷，整理成的自學教材。<b>持續擴充中</b>：之後貼的教學影片摘錄會整理進「影片筆記」章節，開局repertoire確定後也會回來精簡。</p>
+
+  <div class="legend">
+    <div class="legend-title">標記說明</div>
+    <div class="legend-item"><span class="pill theory">開局理論</span> 標準變化線與核心想法</div>
+    <div class="legend-item"><span class="pill data">引擎分析</span> 來自Stockfish對180盤實戰的統計</div>
+    <div class="legend-item"><span class="pill weak">待修正</span> 分析抓到的具體弱點</div>
+    <div class="legend-item"><span class="pill todo">待補充 / 影片筆記</span> 來自之後貼的教學影片摘錄，持續累積中</div>
+  </div>
+
+  <div class="card" style="margin-bottom:40px;">
+    <div class="card-head"><h3>這份教材怎麼用</h3><span class="pill todo">導覽</span></div>
+    <p class="soft" style="margin-bottom:10px;">目錄分四個模組，不是按難度排的：</p>
+    <ol style="margin:0 0 14px; padding-left:20px; color:var(--ink-soft); font-size:14px; line-height:1.7;">
+      <li><b style="color:var(--ink)">Module 1-2（第01～11節）</b>是目前鎖定的8個開局候選(白方4+黑方4)，各含核心變化線、關鍵想法、Anki風格記憶卡。</li>
+      <li><b style="color:var(--ink)">Module 3（第12～14節）</b>是180盤實戰的引擎診斷報告——這部分才是self-coaching的核心，告訴你實際犯錯的pattern是什麼，不是靠印象猜。</li>
+      <li><b style="color:var(--ink)">Module 4（第15節）</b>現在是空的，之後貼教學影片摘錄進來，會整理成一節一節補進這裡。</li>
+    </ol>
+    <div class="rule-box"><b>目前的結論先記住：</b>中局blunder(68%)遠多於開局失誤(16%)——開局repertoire要鎖定，但真正該花時間的是戰術計算訓練，不是背更多變化線。</div>
+  </div>
+
+  <div class="module-band">開局 <span class="arrow">→</span> <b>Module 1 — 白方</b> <span class="arrow">·</span> 第01～06節</div>
+
+  <!-- 1 -->
+  <section id="s01">
+    <div class="sec-head">
+      <h2><span class="sec-num">01 /</span> <b>白方總覽</b></h2>
+      <span class="pill theory">開局理論</span>
+    </div>
+    <p class="soft">4個候選，依180盤實戰數據排序(blunder率越低越好)：</p>
+    <div class="fam-grid">
+      <div class="fam-row">
+        <div class="fam-rank">1</div>
+        <div><div class="fam-name">King's Gambit</div><div class="fam-desc">1.e4 e5 2.f4 — 你實戰最常用，31局15/16/0，blunder率2.35/局</div></div>
+        <div class="fam-tag">實戰驗證</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">2</div>
+        <div><div class="fam-name">Vienna Gambit</div><div class="fam-desc">1.e4 e5 2.Nc3 Nf6 3.f4 — 正確含Nc3的少數局，11局，blunder率3.55/局(樣本小)</div></div>
+        <div class="fam-tag">常跟上面搞混</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">3</div>
+        <div><div class="fam-name">London System</div><div class="fam-desc">1.d4 d5 2.Nf3 Nf6 3.Bf4 — 過去常用，近180局樣本幾乎沒出現</div></div>
+        <div class="fam-tag">久未實戰</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">4</div>
+        <div><div class="fam-name">Italian Game</div><div class="fam-desc">1.e4 e5 2.Nf3 Nc6 3.Bc4 — 古典備案，尚無實戰樣本</div></div>
+        <div class="fam-tag">理論階段</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">5</div>
+        <div><div class="fam-name">Richter-Veresov</div><div class="fam-desc">1.d4 d5 2.Nc3 Nf6 3.Bg5 — 繞開主流d4理論的備案，尚無實戰樣本</div></div>
+        <div class="fam-tag">理論階段</div>
+      </div>
+    </div>
+    <div class="rule-box weak"><b>待決定：</b>目前5選4(最終要砍到3個)，King's Gambit因為是你實戰本能偏好、理論上也跟你的攻擊風格最搭，建議正式收編而不是當誤會處理。</div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s02">
+    <div class="sec-head">
+      <h2><span class="sec-num">02 /</span> <b>London System</b></h2>
+      <span class="pill theory">開局理論</span>
+    </div>
+    <p class="soft"><b>核心變化線</b></p>
+    <p><code class="move">1.d4 d5 2.Nf3 Nf6 3.Bf4</code> — 主要架構，不管黑方怎麼走，白方通常接e3、c3、Nbd2、Bd3(或Be2)、h3、O-O。</p>
+    <ul class="plain">
+      <li>對<code class="move">...c5</code>：4.e3 Nc6 5.c3 e6 6.Nbd2 Bd6 7.Bg3（保留主教，避免被換掉）</li>
+      <li>對<code class="move">...Bf5</code>（黑方也擺倉皇主教）：3...Bf5 4.e3 e6 5.Bd3 Bxd3 6.Qxd3，白方拿到半開c、d線小優勢</li>
+      <li>對King's Indian式排列：1.d4 Nf6 2.Nf3 g6 3.Bf4 Bg7 4.e3 O-O 5.h3（防...Ng4/...Nh5騷擾Bf4）c3 Nbd2 Be2 O-O</li>
+    </ul>
+    <div class="rule-box"><b>關鍵想法：</b>控制e5格(Ne5是常見強力前哨站)；先手h3預防黑方騎士騷擾；Qb3可同時瞄準b7跟f7斜線；避免無意義地讓對方換掉你的London主教。</div>
+    <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
+    <div class="flashcards">
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>London System對1...d5的基本5手是什麼？</div><div class="fc-a"><span class="tag">A·</span>1.d4 d5 2.Nf3 Nf6 3.Bf4 e6(或c5) 4.e3，接著c3/Nbd2</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>為什麼要先走h3？</div><div class="fc-a"><span class="tag">A·</span>預防黑方Ng4或Nh5攻擊騎在f4的主教</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>Qb3常見的戰術意圖是什麼？</div><div class="fc-a"><span class="tag">A·</span>同時瞄準b7兵跟f7方向的斜線，製造雙重威脅</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>如果黑方主動換主教(...Bxd3)，白方怎麼處理？</div><div class="fc-a"><span class="tag">A·</span>Qxd3回吃，保留半開放線的輕微優勢</div></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s03">
+    <div class="sec-head">
+      <h2><span class="sec-num">03 /</span> <b>Vienna Gambit</b></h2>
+      <span class="pill theory">開局理論</span>
+    </div>
+    <p class="soft"><b>核心變化線</b></p>
+    <p><code class="move">1.e4 e5 2.Nc3 Nf6 3.f4</code> — 核心手，注意跟King's Gambit(2.f4)的差別就是這個<b>先出Nc3</b>的動作。</p>
+    <ul class="plain">
+      <li>黑方若3...d5（最常見）：4.fxe5 Nxe4 5.Nf3 Be7(或Bg4) 6.d4 O-O 7.Bd3，白方用中心兵換取發展速度</li>
+      <li>黑方若3...exf4（吃兵）：4.Nf3 g5 5.d4 g4 6.Bc4（犧牲騎士搶攻）——此分支理論很深，&lt;1000分先記住核心精神即可</li>
+      <li>若對手不配合進入複雜棄子線，簡單一點走5.d3代替d4也能保持穩健優勢</li>
+    </ul>
+    <div class="rule-box weak"><b>這就是你常跟King's Gambit搞混的那一手：</b>Nc3先出子，守住e4、控制d5格，才推f4——少了這手棋，黑方2...d5這個反擊(Falkbeer式)威力會大很多。見第13節的根因分析。</div>
+    <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
+    <div class="flashcards">
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>Vienna Gambit跟King's Gambit最關鍵的差別是哪一手？</div><div class="fc-a"><span class="tag">A·</span>Vienna先走2.Nc3，第3手才f4；King's Gambit第2手就直接f4，沒有Nc3</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>黑方走3...d5時白方怎麼接？</div><div class="fc-a"><span class="tag">A·</span>4.fxe5 Nxe4 5.Nf3，用兵換發展速度</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>如果覺得複雜棄子線記不住怎麼辦？</div><div class="fc-a"><span class="tag">A·</span>可以簡化成5.d3，保持結構穩健仍占發展優勢</div></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s04">
+    <div class="sec-head">
+      <h2><span class="sec-num">04 /</span> <b>Italian Game</b></h2>
+      <span class="pill theory">開局理論</span>
+    </div>
+    <p class="soft"><b>核心變化線</b></p>
+    <p><code class="move">1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5</code> — Giuoco Piano基本架構</p>
+    <ul class="plain">
+      <li>穩健路線(Giuoco Pianissimo)：4.c3 Nf6 5.d3 d6 6.O-O O-O</li>
+      <li>進取路線：4.c3 Nf6 5.d4 exd4 6.cxd4 Bb6 7.O-O</li>
+      <li>若黑方走3...Nf6(Two Knights Defense)，認得經典的<b>Fried Liver Attack</b>：4.Ng5 d5 5.exd5 Nxd5 6.Nxf7! Kxf7 7.Qf3+ Ke6 8.Nc3</li>
+    </ul>
+    <div class="rule-box"><b>關鍵想法：</b>快速出子、快速易位，f7格永遠是白方攻擊的首選目標。</div>
+    <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
+    <div class="flashcards">
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>什麼是Fried Liver Attack？</div><div class="fc-a"><span class="tag">A·</span>Two Knights Defense裡白方犧牲騎士(6.Nxf7!)直接獵殺暴露的黑方國王的經典戰術</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>Italian Game裡白方的Bc4主要瞄準哪個格子？</div><div class="fc-a"><span class="tag">A·</span>f7，黑方王側最脆弱的格子</div></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s05">
+    <div class="sec-head">
+      <h2><span class="sec-num">05 /</span> <b>Richter-Veresov Attack</b></h2>
+      <span class="pill theory">開局理論</span>
+    </div>
+    <p class="soft"><b>核心變化線</b></p>
+    <p><code class="move">1.d4 d5 2.Nc3 Nf6 3.Bg5</code> — 跳過主流QG/Slav理論，直接用Bg5瞄準Nf6</p>
+    <ul class="plain">
+      <li>對3...e6：4.Nf3(或4.e4!?直接搶攻) Be7 5.e3 h6 6.Bxf6(或Bh4)</li>
+      <li>對3...g6(黑方想fianchetto)：4.Bxf6!? exf6 5.e4，白方拿雙象+空間優勢</li>
+    </ul>
+    <div class="rule-box"><b>關鍵想法：</b>Bg5釘住Nf6，標準計畫是e4中心推進+長易位(O-O-O)快攻，精神跟Vienna Gambit很接近。</div>
+    <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
+    <div class="flashcards">
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>Richter-Veresov Attack的核心3手是什麼？</div><div class="fc-a"><span class="tag">A·</span>1.d4 d5 2.Nc3 Nf6 3.Bg5</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>為什麼選這個開局而不是Queen's Gambit？</div><div class="fc-a"><span class="tag">A·</span>理論量小很多，可以繞開對手準備好的QGD/Slav理論</div></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="s06">
+    <div class="sec-head">
+      <h2><span class="sec-num">06 /</span> <b>King's Gambit</b></h2>
+      <span class="pill data">引擎分析 + 開局理論</span>
+    </div>
+    <p class="soft"><b>核心變化線</b></p>
+    <p><code class="move">1.e4 e5 2.f4</code> — 第2手就直接推f4，沒有先出任何一隻子，是西洋棋史上最古老的正統開局之一(Spassky 1960年還用它贏過Bronstein)。</p>
+    <ul class="plain">
+      <li><b>Accepted</b> 2...exf4：3.Nf3(防...Qh4+並準備收回兵)，之後常見3...d5!?(Modern Defense)或3...d6 4.d4(Fischer Defense)——這兩條你在實戰裡都真的碰過</li>
+      <li><b>Declined</b> 2...d6：穩健應法，你實戰也常碰到，White照常3.Nf3 Nc6正常development</li>
+      <li><b>黑方最硬的反擊</b> 2...d5!(Falkbeer Countergambit)：3.exd5 e4! 之後4.d3或Bb5+穩住陣腳——這條要特別準備，是黑方用中心節奏換棄兵的最佳嘗試</li>
+    </ul>
+    <div class="rule-box weak"><b>引擎分析發現：</b>31局King's Gambit是你的實戰主力(15勝16負，blunder率2.35/局，接近你的整體平均)。跟Vienna Gambit相比結構上少了Nc3守住e4，對黑方2...d5這類中心反擊的容錯率較低，但不是「送分」等級的失誤——值得正式學精，而不是當誤會處理。</div>
+    <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
+    <div class="flashcards">
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>King's Gambit核心2手？</div><div class="fc-a"><span class="tag">A·</span>1.e4 e5 2.f4</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>黑方接受棄兵(2...exf4)後白方標準第3手？</div><div class="fc-a"><span class="tag">A·</span>3.Nf3，防止...Qh4+並準備收回兵</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>黑方最硬的反擊是哪招？</div><div class="fc-a"><span class="tag">A·</span>2...d5!(Falkbeer Countergambit)，用中心兌換節奏</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>遇到Falkbeer時白方怎麼接？</div><div class="fc-a"><span class="tag">A·</span>3.exd5 e4，之後d3或Bb5+穩住陣腳，這條線要小心準備</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>你自己實戰中最常碰到黑方哪幾種應法？</div><div class="fc-a"><span class="tag">A·</span>2...d6(Declined，穩健)、2...exf4 3.Nf3 d5(Modern Defense)、2...exf4 3.Nf3 d6 4.d4(Fischer Defense)</div></div>
+    </div>
+  </section>
+
+  <div class="module-band">開局 <span class="arrow">→</span> <b>Module 2 — 黑方</b> <span class="arrow">·</span> 第07～11節</div>
+
+  <!-- 7 -->
+  <section id="s07">
+    <div class="sec-head">
+      <h2><span class="sec-num">07 /</span> <b>黑方總覽</b></h2>
+      <span class="pill theory">開局理論</span>
+    </div>
+    <div class="fam-grid">
+      <div class="fam-row">
+        <div class="fam-rank">1</div>
+        <div><div class="fam-name">Sicilian Defense</div><div class="fam-desc">應1.e4 c5 — 你的主力，76局37/37/2，blunder率2.54/局(跟整體平均相近)</div></div>
+        <div class="fam-tag">實戰驗證</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">2</div>
+        <div><div class="fam-name">Caro-Kann Defense</div><div class="fam-desc">應1.e4 c6 — 備案，尚無實戰樣本(你自己執黑時)</div></div>
+        <div class="fam-tag">理論階段</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">3</div>
+        <div><div class="fam-name">King's Indian Defense</div><div class="fam-desc">應1.d4 — 風格跟Sicilian一致(先讓對手佔空間再反擊)</div></div>
+        <div class="fam-tag">理論階段</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">4</div>
+        <div><div class="fam-name">Leningrad Dutch</div><div class="fam-desc">應1.d4 — 對White move order幾乎免疫，攻擊性比KID更直接</div></div>
+        <div class="fam-tag">理論階段</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section id="s08">
+    <div class="sec-head">
+      <h2><span class="sec-num">08 /</span> <b>Sicilian Defense</b></h2>
+      <span class="pill data">引擎分析 + 開局理論</span>
+    </div>
+    <p class="soft"><b>核心變化線</b></p>
+    <p><code class="move">1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6</code> — Najdorf，給黑方最大彈性。</p>
+    <ul class="plain">
+      <li>對6.Be2(穩健)：6...e5 7.Nb3 Be6，準備...Nbd7、...b5擴張</li>
+      <li>對6.Be3(English Attack，目前最主流)：6...e5 7.Nb3 Be6 8.f3，黑方搶在...b5、...Nbd7上先手</li>
+      <li>Anti-Sicilian：2.Nc3(Closed，可走...Nc6+...g6模仿KID)、2.c3(Alapin，可2...d5直接對撞)</li>
+    </ul>
+    <div class="rule-box weak"><b>引擎分析發現：</b>76局裡91%是你執黑用的，5成勝率、blunder率跟整體平均幾乎相同——代表問題不在Sicilian本身，是你整體中局計算水平。59種子變化分散，連同一個開局內部走法都還沒固定，比換開局更該優先整理。</div>
+    <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
+    <div class="flashcards">
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>Najdorf的標誌性第5手是什麼？</div><div class="fc-a"><span class="tag">A·</span>5...a6，防止Nb5/Bb5騷擾並預留...b5擴張空間</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>遇到2.c3(Alapin)怎麼辦？</div><div class="fc-a"><span class="tag">A·</span>直接2...d5對撞中心，簡化局面</div></div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s09">
+    <div class="sec-head">
+      <h2><span class="sec-num">09 /</span> <b>Caro-Kann Defense</b></h2>
+      <span class="pill weak">引擎分析：弱點</span>
+    </div>
+    <p class="soft"><b>核心變化線（黑方角度）</b></p>
+    <p><code class="move">1.e4 c6 2.d4 d5</code></p>
+    <ul class="plain">
+      <li>Advance Variation(目前最主流)：3.e5 Bf5 4.Nf3 e6 5.Be2 Nd7 6.O-O</li>
+      <li>若對手走5.Nh4騷擾：5...Bg6 6.Bd3 Nd7，即使被換掉也有開放h線補償</li>
+      <li>Exchange Variation：3.exd5 cxd5 4.Bd3(或c4) Nc6，結構對稱簡化</li>
+    </ul>
+    <div class="rule-box weak">
+      <b>重要：這節也是你的弱點來源，但角色相反——</b>以下數據是你<b>執白、對手打Caro-Kann</b>時的紀錄，不是你自己執黑用這個開局。5局全輸(0/5)，blunder率5.20/局，是所有類別中最差的。根因：你5盤開局都走1.e4 c6 <b>2.f4</b>——跟你誤打誤撞用King's Gambit取代Vienna Gambit是同一個反射動作「看到機會就推f4」。這套系統(2.f4對Caro-Kann)需要精確後續，實戰中你在裡面連環出錯：<code class="move">Bxf5</code>交換時機抓錯(3/5局)、過早出動皇后(<code class="move">Qxd4</code>/<code class="move">Qa4</code>/<code class="move">Qa5</code>)、王翼易位時機抓錯(2局)。詳見第13節。
+    </div>
+    <div class="rule-box"><b>如果你要練這節當黑方：</b>上面的標準變化線是正常執黑的理論，跟第13節講的「你執白時踩到的坑」是兩件事，別搞混。</div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head">
+      <h2><span class="sec-num">10 /</span> <b>King's Indian Defense</b></h2>
+      <span class="pill theory">開局理論</span>
+    </div>
+    <p class="soft"><b>核心變化線</b></p>
+    <p><code class="move">1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5</code> — Mar del Plata古典主線</p>
+    <ul class="plain">
+      <li>接著7.O-O Nc6 8.d5 Ne7 9.Nd2(或b4)，黑方準備...f5王側突破</li>
+      <li>若對手走3.g3(Fianchetto，目前高手常用)：3...Bg7 4.Bg2 O-O 5.Nc3 d6 6.O-O，黑方仍走...e5或...c5反擊</li>
+    </ul>
+    <div class="rule-box"><b>關鍵想法：</b>先讓White佔中心空間，用...e5或...c5反擊，之後王側用...f5發動攻勢。跟Sicilian的「先讓對手佔空間、再反擊」哲學一致。</div>
+    <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
+    <div class="flashcards">
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>King's Indian的核心5手佈局是什麼？</div><div class="fc-a"><span class="tag">A·</span>1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O</div></div>
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>King's Indian黑方最大的風險是什麼？</div><div class="fc-a"><span class="tag">A·</span>White用b4-c5在後翼擴張的速度可能比黑方王側攻勢更快</div></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <div class="sec-head">
+      <h2><span class="sec-num">11 /</span> <b>Leningrad Dutch</b></h2>
+      <span class="pill theory">開局理論</span>
+    </div>
+    <p class="soft"><b>核心變化線</b></p>
+    <p><code class="move">1.d4 f5 2.c4 Nf6 3.g3 g6 4.Bg2 Bg7 5.Nf3 O-O 6.O-O d6</code> — 標準佈局骨架，幾乎不受White move order影響</p>
+    <ul class="plain">
+      <li>接著7.Nc3 Qe8(準備...e5)或...c6+...Qe8</li>
+      <li>若White走Staunton Gambit(2.e4!?)：2...fxe4 3.Nc3(準備收回兵) d5 4.Bg5 Bf5 5.f3，守住多吃的兵</li>
+    </ul>
+    <div class="rule-box"><b>關鍵想法：</b>跟King's Indian風格接近但更早固定f5，攻擊意圖更直接。唯一真正要準備的例外是Staunton Gambit。</div>
+    <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
+    <div class="flashcards">
+      <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>遇到White的Staunton Gambit(2.e4!?)怎麼辦？</div><div class="fc-a"><span class="tag">A·</span>2...fxe4 3.Nc3 d5 4.Bg5 Bf5 5.f3，守住多吃的兵，撐過初期衝擊</div></div>
+    </div>
+    <p class="soft" style="margin-top:20px;"><b>戰術母題速查表</b></p>
+    <table class="stat-table">
+      <tr><th>戰術母題</th><th>典型觸發條件</th></tr>
+      <tr><td class="name">長對角線火力(Bg7)</td><td>一旦中心開放(交換或...e5後)，Bg7直射a1-h8，常跟e4/d4格的騎士聯手威脅c3、b2</td></tr>
+      <tr><td class="name">Ne4前哨站</td><td>Nf6跳上e4幾乎打不掉，同時支援王翼攻勢、掩護Bg7的斜線</td></tr>
+      <tr><td class="name">...f4棄兵開f線</td><td>推f4撕開f線給車用，White吃f4兵時黑方換來攻擊速度，是Leningrad最招牌的突破</td></tr>
+      <tr><td class="name">...e5中心反擊</td><td>在White鞏固d4前搶先...e5對撞中心，打開Bg7的線路也製造中心張力</td></tr>
+      <tr><td class="name">車升起(Rf6→Rh6/Rg6)</td><td>車經f6格升起後轉水平線，跟皇后、騎士疊加攻擊王翼，White慢下來時尤其有效</td></tr>
+      <tr><td class="name">應對White的e4突破</td><td>White準備Nc3+Qc2後常見的中心破壞手段，黑棋要準備...fxe4或...d5反制，別讓中心被強行撬開</td></tr>
+      <tr><td class="name">後翼...b5反擊</td><td>White慢節奏時黑棋也能改走後翼擴張b5-b4，不是只能靠王翼攻勢</td></tr>
+    </table>
+    <div class="rule-box" style="color:var(--ink-faint); font-size:12.5px;">這張表是從開局理論整理出的通用動機，不是來自某盤特定對局——用法是看棋譜或自己下棋時，辨認現在踩到哪一條，比死記變化線更容易遷移到沒見過的局面。</div>
+  </section>
+
+  <div class="module-band">診斷 <span class="arrow">→</span> <b>Module 3 — 對局診斷</b> <span class="arrow">·</span> 第12～14節</div>
+
+  <!-- 12 -->
+  <section id="s12">
+    <div class="sec-head">
+      <h2><span class="sec-num">12 /</span> <b>180盤引擎分析</b></h2>
+      <span class="pill data">引擎分析</span>
+    </div>
+    <p class="soft">抓取chess.com帳號TebanKuo最近180盤rapid對局(10分鐘賽制)，用Stockfish 19逐手跑引擎分析(movetime 0.08s)，標記每手centipawn loss，blunder(≥300)/mistake(≥120)/inaccuracy(≥60)三級分類。</p>
+    <div class="rule-box"><b>整體數據：</b>平均每局2.66個blunder + 3.0個mistake + 3.6個inaccuracy。<b>68%的blunder發生在中局</b>(324/479)，開局只佔16%、殘局16%——核心瓶頸是中局計算，不是開局記憶。Blunder發生時平均剩餘355秒(10分鐘賽制)，一般走法時剩433秒，時間壓力是加重因子但非主因。</div>
+    <table class="stat-table">
+      <tr><th>開局(執方)</th><th>局數</th><th>勝/負/和</th><th>blunder/局</th></tr>
+      <tr><td class="name">Sicilian Defense(執黑)</td><td>76</td><td>37/37/2</td><td>2.54</td></tr>
+      <tr><td class="name">King's Gambit(執白)</td><td>31</td><td>15/16/0</td><td>2.35</td></tr>
+      <tr><td class="name">Vienna Gambit(執白，正確含Nc3)</td><td>11</td><td>6/4/1</td><td>3.55</td></tr>
+      <tr><td class="name">對手打Caro-Kann時(執白)</td><td>5</td><td class="hl">0/5/0</td><td class="hl">5.20</td></tr>
+      <tr><td class="name">對手打Scandinavian時(執白)</td><td>14</td><td class="good">10/4/0</td><td class="good">1.57</td></tr>
+      <tr><td class="name">對手打French時(執白)</td><td>13</td><td>8/5/0</td><td>2.38</td></tr>
+    </table>
+    <div class="rule-box good"><b>意外的強項：</b>對Scandinavian的應對已經是你的強項(71%勝率、blunder率最低)，維持現狀不用調整。</div>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <div class="sec-head">
+      <h2><span class="sec-num">13 /</span> <b>根因：反射推f4</b></h2>
+      <span class="pill weak">待修正</span>
+    </div>
+    <p class="soft">5盤對手打Caro-Kann的輸局，開局都是<code class="move">1.e4 c6 2.f4</code>。這跟「誤把King's Gambit當Vienna Gambit」是同一個底層習慣：<b>看到機會就反射性推f4</b>，不管是不是已經先把子力發展出來守住中心。</p>
+    <ul class="plain">
+      <li><code class="move">Bxf5</code>交換出現在3/5局都被標記成問題手——時機抓錯</li>
+      <li>過早出動皇后(<code class="move">Qxd4</code>、<code class="move">Qa4</code>、<code class="move">Qa5</code>)——皇后暴露、浪費節奏</li>
+      <li>王翼易位時機(<code class="move">O-O</code>、<code class="move">O-O-O</code>)在2局裡被標成blunder級</li>
+    </ul>
+    <div class="quote">
+      <div class="quote-meta">模式辨識</div>
+      <div class="quote-text">同一個「看到空間就推f4」的本能，在Vienna Gambit漏了Nc3變成誤打誤撞的King's Gambit，在Caro-Kann面前變成一套還沒練熟、容易連環出錯的offbeat系統。</div>
+      <div class="quote-note">這比記不記得哪個開局名字重要得多——該優先修正的是這個反射動作本身，不是個別開局的變化線。</div>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section id="s14">
+    <div class="sec-head">
+      <h2><span class="sec-num">14 /</span> <b>行動清單</b></h2>
+      <span class="pill weak">待修正</span>
+    </div>
+    <div class="fam-grid">
+      <div class="fam-row">
+        <div class="fam-rank">1</div>
+        <div><div class="fam-name">對Caro-Kann二選一</div><div class="fam-desc">(a) 把2.f4系統學精——跟你風格最搭，只是現在執行不精確；或 (b) 換成更簡單的2.d4 d5 3.e5(正規Advance)或3.exd5(Exchange)</div></div>
+        <div class="fam-tag">優先</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">2</div>
+        <div><div class="fam-name">每天15-20分鐘戰術題</div><div class="fam-desc">68%的blunder在中局，這比繼續擴充開局清單的ROI更高</div></div>
+        <div class="fam-tag">優先</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">3</div>
+        <div><div class="fam-name">記憶卡進Anki，交叉複習</div><div class="fam-desc">所有開局一起進同一個牌組，讓間隔重複演算法自動輪流複習，避免狂練A忘記B</div></div>
+        <div class="fam-tag">習慣養成</div>
+      </div>
+      <div class="fam-row">
+        <div class="fam-rank">4</div>
+        <div><div class="fam-name">賽後覆盤routine</div><div class="fam-desc">每盤打完用分析板checking是否照準備的開局走，偏離處做成新記憶卡</div></div>
+        <div class="fam-tag">習慣養成</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="module-band">擴充 <span class="arrow">→</span> <b>Module 4 — 影片筆記</b> <span class="arrow">·</span> 第15節起</div>
+
+  <!-- 15 -->
+  <section id="s15">
+    <div class="sec-head">
+      <h2><span class="sec-num">15 /</span> <b>戰術動機詞彙表</b></h2>
+      <span class="pill todo">影片筆記</span>
+    </div>
+    <p class="soft">來源：ChesswithAkeem《The Dutch Defense is UNSTOPPABLE Below 2000 ELO》(<a href="https://www.youtube.com/watch?v=SWe8IPW3yOQ" style="color:var(--level);">影片連結</a>)。這支影片示範的是<b>Classical Dutch</b>(...e6+...Bb4+...b6-Bb7)，不是第11節的Leningrad Dutch——兩套棋子結構不同，這裡只收它整理出的通用戰術命名動機，不是Leningrad的補充理論。</p>
+    <table class="stat-table">
+      <tr><th>戰術母題</th><th>出現場次(影片內ELO分級)</th></tr>
+      <tr><td class="name">棄象/棄車破王城(Bxg2 / Rxf1 / Rxf3 / Rxf2)</td><td>500, 1300, 1500, 1600, 2000 ELO</td></tr>
+      <tr><td class="name">退步失誤(Drawback Mistake)</td><td>1000, 1400, 1700 ELO</td></tr>
+      <tr><td class="name">三子疊加g線(Tripling)</td><td>1100 ELO</td></tr>
+      <tr><td class="name">消除保護者(Removing the Guard)</td><td>800, 1200 ELO</td></tr>
+      <tr><td class="name">困死敵方子力(困象/困后)</td><td>600, 700, 900, 1500 ELO</td></tr>
+      <tr><td class="name">兩翼切換(應對O-O-O)</td><td>1400, 1800, 1900 ELO</td></tr>
+      <tr><td class="name">捉雙(Fork)</td><td>500, 1900 ELO</td></tr>
+    </table>
+    <div class="rule-box"><b>怎麼用：</b>這些是通用戰術辨識能力，跟第12節「68%的blunder發生在中局」的結論呼應——下棋/複盤時，與其問「這是什麼開局的理論」，不如問「這局面符不符合上面哪一條」。「三子疊加g線」依賴黑方沒走g6、保留g7兵推...g5-g4，這條在Leningrad結構下不成立，其餘幾條是通用的。</div>
+  </section>
+
+  <!-- 16 -->
+  <section id="s16">
+    <div class="sec-head">
+      <h2><span class="sec-num">16 /</span> <b>待補充</b></h2>
+      <span class="pill todo">待補充</span>
+    </div>
+    <div class="card">
+      <p class="soft" style="margin-bottom:0;">這節現在是空的。之後貼教學影片的重點摘錄進來，會依主題整理成新的章節，補進這個模組底下——結構跟Module 1-2的開局筆記一樣：核心內容 + 關鍵想法 + 必要時的記憶卡。目錄會隨著內容增加自動擴充。</p>
+    </div>
+  </section>
+
+  <footer>
+    資料來源：chess.com帳號TebanKuo最近180盤rapid對局(2026-11擷取) + Stockfish 19引擎分析 + 與Claude的開局研究對話。開局repertoire持續調整中，尚未鎖定最終的3+3版本。
+  </footer>
+
+</div>
+</div>
+<script>
+  try{
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+    if('IntersectionObserver' in window && sections.length){
+      var observer = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          var link = map[entry.target.id];
+          if(!link) return;
+          if(entry.isIntersecting){
+            links.forEach(function(a){ a.classList.remove('active'); });
+            link.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+      sections.forEach(function(s){ observer.observe(s); });
+    }
+  }catch(e){}
+
+  try{
+    var TOC_STATE_KEY = 'chess-notes-toc-collapse';
+    var tocState = {};
+    try{ tocState = JSON.parse(localStorage.getItem(TOC_STATE_KEY)) || {}; }catch(e){ tocState = {}; }
+    function saveTocState(){ try{ localStorage.setItem(TOC_STATE_KEY, JSON.stringify(tocState)); }catch(e){} }
+    function wireToggle(btn){
+      var targetId = btn.getAttribute('aria-controls');
+      var target = document.getElementById(targetId);
+      if(!target) return;
+      var collapsed = !!tocState[targetId];
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      target.hidden = collapsed;
+      btn.addEventListener('click', function(){
+        var nowCollapsed = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
+        target.hidden = nowCollapsed;
+        tocState[targetId] = nowCollapsed;
+        saveTocState();
+      });
+    }
+    Array.prototype.slice.call(document.querySelectorAll('.toc-group-toggle, .toc-sub-toggle')).forEach(wireToggle);
+  }catch(e){}
+</script>
+
+<script>
+  (function(){
+    try{
+      var THEME_KEY = 'chess-notes-theme';
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var mql = window.matchMedia('(prefers-color-scheme: dark)');
+      var MOON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      var SUN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      function effectiveTheme(){
+        var explicit = root.getAttribute('data-theme');
+        if(explicit === 'dark' || explicit === 'light') return explicit;
+        return mql.matches ? 'dark' : 'light';
+      }
+      function render(theme){
+        if(!btn) return;
+        if(theme === 'dark'){ btn.innerHTML = SUN; btn.setAttribute('aria-label', '切換為淺色模式'); }
+        else{ btn.innerHTML = MOON; btn.setAttribute('aria-label', '切換為深色模式'); }
+      }
+      var saved = null;
+      try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+      if(saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+      render(effectiveTheme());
+      if(btn){
+        btn.addEventListener('click', function(){
+          var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+          render(next);
+        });
+      }
+      try{ mql.addEventListener('change', function(){ if(!root.getAttribute('data-theme')) render(effectiveTheme()); }); }catch(e){}
+    }catch(e){}
+  })();
+</script>
+</body>
+</html>
