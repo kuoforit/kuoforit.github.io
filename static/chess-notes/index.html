@@ -652,7 +652,15 @@
       <img src="assets/s08-sicilian-najdorf.svg" alt="Sicilian Najdorf核心佈局：5...a6後的局面" loading="lazy">
       <div class="figure-cap">Najdorf標誌性的5...a6，給黑方後翼最大彈性。</div>
     </div>
-    <div class="rule-box weak"><b>引擎分析發現：</b>76局裡91%是你執黑用的，5成勝率、blunder率跟整體平均幾乎相同——代表問題不在Sicilian本身，是你整體中局計算水平。59種子變化分散，連同一個開局內部走法都還沒固定，比換開局更該優先整理。</div>
+    <div class="rule-box weak"><b>引擎分析發現：</b>完整歷史332局(2024-10~2026)，49.7%勝率(165勝160負7和)，平均每局2.87個blunder，66%在中局——樣本是四個開局裡最大的，結論最穩：問題不在Sicilian本身，是整體中局計算水平。</div>
+    <div class="rule-box weak">
+      <b>深挖：抽查8個高風險棋步，有兩條清楚的線索。</b>
+      <ul class="plain" style="margin-top:10px;">
+        <li><b>①該吃中心兵沒吃，改走「看起來很像樣」的棋步</b>——8個案例裡3個，正解都是同一招<code class="move">dxe5</code>(白吃中心兵)，但實際走的是<code class="move">Qa5+</code>(將軍，2次)或<code class="move">Bxf3</code>(換子)。這兩種替代棋步都「看起來」很主動，但比起直接白吃一個中心兵，其實是浪費了更簡單的優勢，有2個案例優劣勢直接從領先翻成落後(例如+555翻成-268再反過來看是白方視角，實際是黑方從領先翻成落後)。</li>
+        <li><b>②Nd4這個跳馬動作沒先驗證戰術就跳</b>——2個案例都是黑方騎士跳上d4這個Sicilian經典格子，但那個當下盤面不支持這一跳，兩次都直接讓優勢翻盤超過1200分。Nd4是Sicilian很常見的佈局想法，但不是每次都成立，跳之前要先算清楚對方能不能反打。</li>
+      </ul>
+      <b>實用規則：</b>看到中心有兵可以直接吃，先吃再說，不要被將軍或換子這類「看起來更兇」的棋步分心；Nd4這招每次用之前都要重新算一遍，不能當成反射動作。
+    </div>
     <p class="soft" style="margin-top:20px;"><b>記憶卡</b></p>
     <div class="flashcards">
       <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>Najdorf的標誌性第5手是什麼？</div><div class="fc-a"><span class="tag">A·</span>5...a6，防止Nb5/Bb5騷擾並預留...b5擴張空間</div></div>
