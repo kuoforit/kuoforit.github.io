@@ -410,8 +410,8 @@
       </div>
       <div class="fam-row">
         <div class="fam-rank">3</div>
-        <div><div class="fam-name">London System</div><div class="fam-desc">1.d4 d5 2.Nf3 Nf6 3.Bf4 — 過去常用，近180局樣本幾乎沒出現</div></div>
-        <div class="fam-tag">久未實戰</div>
+        <div><div class="fam-name">London System</div><div class="fam-desc">1.d4 d5 2.Nf3 Nf6 3.Bf4 — 2024-2025歷史234局53%勝率/blunder率3.00，但近180局樣本幾乎沒出現，2025年只剩4局</div></div>
+        <div class="fam-tag">歷史驗證(234局)</div>
       </div>
       <div class="fam-row">
         <div class="fam-rank">4</div>
@@ -431,7 +431,7 @@
   <section id="s02">
     <div class="sec-head">
       <h2><span class="sec-num">02 /</span> <b>London System</b></h2>
-      <span class="pill theory">開局理論</span>
+      <span class="pill data">引擎分析 + 開局理論</span>
     </div>
     <p class="soft"><b>核心變化線</b></p>
     <p><code class="move">1.d4 d5 2.Nf3 Nf6 3.Bf4</code> — 主要架構，不管黑方怎麼走，白方通常接e3、c3、Nbd2、Bd3(或Be2)、h3、O-O。</p>
@@ -452,7 +452,19 @@
       <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>Qb3常見的戰術意圖是什麼？</div><div class="fc-a"><span class="tag">A·</span>同時瞄準b7兵跟f7方向的斜線，製造雙重威脅</div></div>
       <div class="fc-row"><div class="fc-q"><span class="tag">Q·</span>如果黑方主動換主教(...Bxd3)，白方怎麼處理？</div><div class="fc-a"><span class="tag">A·</span>Qxd3回吃，保留半開放線的輕微優勢</div></div>
     </div>
-  </section>
+    <p class="soft" style="margin-top:20px;"><b>引擎分析：234盤歷史戰績(2024-01~2025-09)</b></p>
+    <p class="soft">53%勝率(124勝106負4和)，平均每局3.00個blunder——比你180盤的整體平均(2.66)還高，73%發生在中局(比整體68%更集中)。用法跟其他節不同：不是比「哪個棋步被標記blunder最多次」，是算出每個棋步<b>實際下了幾次</b>之後的真正blunder率，才能分清楚「常下但安全」跟「少下但危險」。</p>
+    <table class="stat-table">
+      <tr><th>棋步類型</th><th>下了幾次</th><th>blunder率</th></tr>
+      <tr><td class="name">一般自動化棋步(c3 / Nf3)</td><td>193 / 211次</td><td class="good">5.7% / 3.3%</td></tr>
+      <tr><td class="name">O-O-O長易位</td><td>40次</td><td class="hl">22.5%</td></tr>
+      <tr><td class="name">O-O短易位</td><td>54次</td><td class="hl">14.8%</td></tr>
+      <tr><td class="name">一般王步(非易位)</td><td>637次</td><td class="hl">13.2%</td></tr>
+      <tr><td class="name">Rc1 / Rg1 / Rg3(車重新佈署)</td><td>38 / 64 / 14次</td><td class="hl">23.7% / 18.8% / 35.7%</td></tr>
+      <tr><td class="name">a3 / f3(預防性兵步)</td><td>46 / 58次</td><td class="hl">21.7% / 17.2%</td></tr>
+      <tr><td class="name">Qb3(皇后出動)</td><td>32次</td><td class="hl">21.9%</td></tr>
+    </table>
+    <div class="rule-box weak"><b>模式辨識：</b>基準線(全部棋步平均)是9.5%。London記好的自動化棋步(c3、Nf3)安全率很高，不是問題；真正出事的是<b>判斷題</b>——何時易位、易位後王怎麼走、車什麼時候該換位置、預防性棋步什麼時候該插、皇后幾時該出動——blunder率都是基準線的2-3倍。跟第09節Caro-Kann「過早出動皇后」是同一類毛病，只是在London這邊具體表現成王的安全判斷跟車的重新佈署時機。</div>
 
   <!-- 3 -->
   <section id="s03">
