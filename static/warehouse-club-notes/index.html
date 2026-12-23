@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Warehouse Club Field Notes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&display=swap');
+
+  /* Palette matched to kuoforit.github.io (risotto theme, tokyo-night-light), same tokens as /lgr-notes/ and /price-alert-notes/ */
+  :root{
+    --ground:      #D5D6DB;
+    --surface:     #CBCCD1;
+    --surface-2:   #DFE0E5;
+    --line:        #343B5930;
+    --ink:         #343B59;
+    --ink-soft:    #4C505E;
+    --ink-faint:   #6B6E7C;
+
+    --level:       #34548A;   /* structure: flow, rules, links */
+    --level-soft:  #34548A22;
+    --confirm:     #485E30;   /* verified / solid data */
+    --confirm-soft:#485E301e;
+    --pending:     #965027;   /* estimates, caveats */
+    --pending-soft:#96502720;
+    --reaction:    #8C4351;   /* unverified / gaps */
+    --reaction-soft:#8C43511c;
+
+    --shadow: 0 1px 2px rgba(52,59,89,.08), 0 8px 24px -12px rgba(52,59,89,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#1A1B26; --surface:#212330; --surface-2:#2B2E42; --line:#A9B1D630;
+      --ink:#C0CAF5; --ink-soft:#9AA5CE; --ink-faint:#7982B0;
+      --level:#7AA2F7; --level-soft:#7AA2F724; --confirm:#9ECE6A; --confirm-soft:#9ECE6A20;
+      --pending:#E0AF68; --pending-soft:#E0AF6822; --reaction:#F7768E; --reaction-soft:#F7768E1e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#1A1B26; --surface:#212330; --surface-2:#2B2E42; --line:#A9B1D630;
+    --ink:#C0CAF5; --ink-soft:#9AA5CE; --ink-faint:#7982B0;
+    --level:#7AA2F7; --level-soft:#7AA2F724; --confirm:#9ECE6A; --confirm-soft:#9ECE6A20;
+    --pending:#E0AF68; --pending-soft:#E0AF6822; --reaction:#F7768E; --reaction-soft:#F7768E1e;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:'Fira Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{ color:var(--level); }
+  :focus-visible{ outline:2px solid var(--level); outline-offset:2px; }
+
+  .layout{
+    display:grid; grid-template-columns:196px minmax(0,760px); gap:56px;
+    max-width:1012px; margin:0 auto; padding:72px 24px 120px; align-items:start;
+  }
+  .wrap{ min-width:0; }
+
+  .toc{ position:sticky; top:48px; display:flex; flex-direction:column; gap:1px; max-height:calc(100vh - 96px); overflow-y:auto; }
+  .toc-title{ font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); margin-bottom:6px; }
+  .toc-group{ font-size:9.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-faint); opacity:.75; margin:14px 0 4px; }
+  .toc-group:first-of-type{ margin-top:4px; }
+  .toc a{
+    display:block; padding:4px 0 4px 12px; margin-left:-13px; border-left:2px solid transparent;
+    font-size:12.5px; line-height:1.4; color:var(--ink-soft); text-decoration:none;
+  }
+  .toc a:hover{ color:var(--ink); }
+  .toc a.active{ color:var(--level); border-left-color:var(--level); font-weight:600; }
+  .toc .num{ color:var(--ink-faint); margin-right:6px; }
+  .toc a.active .num{ color:var(--level); }
+
+  .toolbar{ position:fixed; top:16px; right:16px; z-index:50; display:inline-flex; gap:8px; }
+  .hud-btn{
+    display:inline-flex; align-items:center; justify-content:center; padding:6px 9px; line-height:0;
+    border-radius:3px; border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    cursor:pointer; box-shadow:var(--shadow);
+  }
+  .hud-btn:hover{ color:var(--level); border-color:var(--level); }
+  @media (max-width:560px){ .toolbar{ top:8px; right:8px; } }
+  @media (max-width:900px){
+    .layout{ grid-template-columns:1fr; padding-top:48px; padding-inline:16px; }
+    .toc{ display:none; }
+  }
+
+  .eyebrow{ font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 14px; }
+  h1{ font-size:36px; font-weight:700; letter-spacing:-0.01em; line-height:1.14; margin:0 0 14px; text-wrap:balance; }
+  .lede{ color:var(--ink-soft); font-size:15.5px; max-width:62ch; margin:0 0 8px; }
+  .lede b{ color:var(--ink); font-weight:600; }
+  .epigraph{
+    margin:32px 0 48px; padding:18px 22px; border-left:3px solid var(--level); background:var(--level-soft);
+    font-size:13.5px; color:var(--ink);
+  }
+  .epigraph span{ display:block; margin-top:6px; color:var(--ink-faint); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+
+  section{ margin-bottom:64px; scroll-margin-top:24px; }
+  .sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:24px; }
+  h2{ font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); margin:0; }
+  h2 b{ color:var(--ink); }
+  .sec-num{ font-size:11px; color:var(--ink-faint); white-space:nowrap; }
+  h3{ font-size:15.5px; font-weight:600; margin:28px 0 10px; }
+  h3:first-child{ margin-top:0; }
+  p{ margin:0 0 14px; max-width:68ch; }
+  p.soft{ color:var(--ink-soft); }
+  ul.plain, ol.plain{ margin:0 0 14px; padding-left:22px; }
+  ul.plain li, ol.plain li{ margin-bottom:6px; max-width:64ch; }
+  code{ font-family:inherit; font-size:.92em; background:var(--surface-2); padding:1px 6px; border-radius:4px; word-break:break-word; }
+  code.term{ font-weight:600; color:var(--level); background:var(--level-soft); }
+
+  .tbl{ overflow-x:auto; margin:0 0 16px; border:1px solid var(--line); border-radius:3px; background:var(--surface); }
+  table{ border-collapse:collapse; width:100%; font-size:13px; }
+  th, td{ text-align:left; vertical-align:top; padding:10px 14px; border-bottom:1px solid var(--line); }
+  tr:last-child td{ border-bottom:none; }
+  th{ font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-faint); white-space:nowrap; background:var(--surface-2); }
+  td.k{ white-space:nowrap; color:var(--ink); font-weight:500; }
+  td.n, th.n{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td .soft{ color:var(--ink-soft); }
+
+  .note{ margin:0 0 16px; padding:14px 16px; border-left:3px solid var(--pending); background:var(--pending-soft); border-radius:0 3px 3px 0; font-size:13.5px; color:var(--ink); }
+  .note b{ color:var(--pending); }
+  .note.gap-note{ border-left-color:var(--reaction); background:var(--reaction-soft); }
+  .note.gap-note b{ color:var(--reaction); }
+  .note.good-note{ border-left-color:var(--confirm); background:var(--confirm-soft); }
+  .note.good-note b{ color:var(--confirm); }
+
+  .rule-box{ margin:0 0 16px; padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-radius:3px; display:flex; flex-direction:column; gap:10px; }
+  .rule-group{ font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); }
+  .rule{ display:grid; grid-template-columns:28px 1fr; gap:10px; font-size:13.5px; }
+  .rule b{ color:var(--level); font-weight:700; }
+  .rule .why{ color:var(--ink-faint); }
+
+  /* evidence tags, same visual family as log-entry tags */
+  .tag{ display:inline-block; font-size:9.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; border-radius:4px; margin-right:6px; vertical-align:1px; white-space:nowrap; }
+  .tag.verified{ color:var(--confirm); background:var(--confirm-soft); }
+  .tag.estimate{ color:var(--pending); background:var(--pending-soft); }
+  .tag.unverified{ color:var(--reaction); background:var(--reaction-soft); }
+
+  /* bar comparison (HTML/CSS, same tokens as the rest of the page) */
+  .barviz{ margin:0 0 18px; }
+  .bv-row{ display:grid; grid-template-columns:168px 1fr; align-items:center; gap:12px; margin:9px 0; }
+  .bv-label{ font-size:12.5px; text-align:right; color:var(--ink-soft); }
+  .bv-label.hi{ color:var(--level); font-weight:600; }
+  .bv-track{ position:relative; height:20px; background:var(--surface-2); border-radius:0 3px 3px 0; }
+  .bv-fill{ position:absolute; left:0; top:0; height:100%; background:var(--ink-faint); border-radius:0 3px 3px 0; display:flex; align-items:center; }
+  .bv-fill.hi{ background:var(--level); }
+  .bv-fill .bv-val{ position:absolute; right:-8px; transform:translateX(100%); font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap; }
+  .bv-fill.hi .bv-val{ color:var(--level); }
+  .bv-ref{ position:absolute; top:-5px; bottom:-5px; border-left:1.5px dashed var(--ink-faint); }
+  .bv-ref .bv-ref-label{ position:absolute; top:-17px; left:4px; font-size:10px; color:var(--ink-faint); white-space:nowrap; font-weight:600; }
+
+  /* segmented bar for cost structure */
+  .segbar{ display:flex; height:36px; border-radius:3px; overflow:hidden; margin:14px 0 8px; }
+  .seg{ display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; color:#fff; }
+  .seg + .seg{ margin-left:2px; }
+  .seg-legend{ display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:var(--ink-soft); margin-bottom:16px; }
+  .seg-legend .lg{ display:flex; align-items:center; gap:6px; }
+  .seg-legend .sw{ width:10px; height:10px; border-radius:2px; display:inline-block; }
+
+  footer{ border-top:1px solid var(--line); padding-top:18px; font-size:12px; color:var(--ink-faint); }
+  footer ol{ padding-left:18px; margin:6px 0; }
+  footer li{ margin-bottom:4px; }
+  @media (max-width:560px){
+    h1{ font-size:28px; }
+    .bv-row{ grid-template-columns:110px 1fr; }
+    .bv-label{ font-size:11px; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="theme-toggle" class="hud-btn" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <div class="toc-group">The idea</div>
+  <a href="#s01"><span class="num">01</span>Why it could work</a>
+  <a href="#s02"><span class="num">02</span>The PH market reality</a>
+  <div class="toc-group">Benchmarks</div>
+  <a href="#s03"><span class="num">03</span>How big a market needs to be</a>
+  <a href="#s04"><span class="num">04</span>Local population vs. precedent</a>
+  <a href="#s05"><span class="num">05</span>Two origin stories</a>
+  <div class="toc-group">Shoppers today</div>
+  <a href="#s06"><span class="num">06</span>Current scale, quantified</a>
+  <a href="#s07"><span class="num">07</span>"No rent" — what it solves</a>
+  <a href="#s08"><span class="num">08</span>The hot-food question</a>
+  <div class="toc-group">Open</div>
+  <a href="#s09"><span class="num">09</span>Still unknown</a>
+  <a href="#s10"><span class="num">10</span>Sources</a>
+</nav>
+
+<main class="wrap">
+  <div class="eyebrow">Landers · S&amp;R · Costco · a small-province feasibility check</div>
+  <h1>Could a Membership Warehouse Club Work in Nueva Vizcaya?</h1>
+  <p class="lede">A working set of notes on whether a <b>Landers / S&amp;R / Costco</b>-style bulk-buying warehouse concept could work at a small-town or provincial scale — built from public data and Shoppers' own records, not from assuming the big-city playbook transfers as-is.</p>
+  <p class="lede">Every number below carries a tag: <span class="tag verified">verified</span> official data, <span class="tag estimate">estimate</span> a credible but unofficial figure, <span class="tag unverified">unverified</span> plausible but unconfirmed.</p>
+  <div class="epigraph">Population alone no longer rules it out — but it's not a confident green light either.<span>Where this landed, for now</span></div>
+
+  <!-- 01 -->
+  <section id="s01">
+    <div class="sec-head"><h2><b>Why it could work</b></h2><span class="sec-num">01 · in principle</span></div>
+    <div class="rule-box">
+      <div class="rule-group">The mechanics</div>
+      <div class="rule"><b>1</b><span>A membership fee is close to pure profit — Costco prices merchandise near cost; the fee is the real profit engine.</span></div>
+      <div class="rule"><b>2</b><span>Fewer SKUs, each selling in volume, usually means a faster cash cycle than a broad-assortment store.</span></div>
+      <div class="rule"><b>3</b><span>Pallet-style display and large-basket checkout need less labor per peso sold.</span></div>
+      <div class="rule"><b>4</b><span>Fewer, bigger supplier relationships — less overhead, in theory more leverage.</span></div>
+      <div class="rule"><b>5</b><span>Possible overlap with a separate idea already on the table — bulk resupply for sari-sari stores and small restaurants — <i>if</i> that customer base becomes the club's bulk-buying members.</span></div>
+    </div>
+    <div class="note"><b>Caveat.</b> None of this has been tested against Shoppers' real numbers yet — see §06. These are the mechanics of why the model works elsewhere, not a confirmation it works here.</div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s02">
+    <div class="sec-head"><h2><b>The PH market reality</b></h2><span class="sec-num">02 · Landers &amp; S&amp;R</span></div>
+    <h3>Both charge a membership fee</h3>
+    <p>A "non-membership version" has no local precedent to copy — it would be a new combination. <span class="tag verified">verified</span></p>
+    <div class="tbl"><table>
+      <thead><tr><th>Chain</th><th>Model</th><th class="n">Annual fee</th></tr></thead>
+      <tbody>
+        <tr><td class="k">S&amp;R Membership Shopping</td><td>Members only</td><td class="n">≈ ₱700</td></tr>
+        <tr><td class="k">Landers Superstore</td><td>Members only (individual &amp; business tiers)</td><td class="n">≈ ₱600–800</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Both already run in-store food service</h3>
+    <p>Landers membership includes restaurant access inside the store. S&amp;R runs its own New York–style pizza outlet — notably <b>open to non-members</b>, unlike the rest of the store. <span class="tag estimate">estimate — consistent across sources, no official statement found</span></p>
+    <div class="note good-note"><b>Why this matters.</b> A non-member-accessible food counter is a foot-traffic and conversion funnel: people walk in for food, see the store, some convert to members. A deliberate design choice, not a side perk.</div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s03">
+    <div class="sec-head"><h2><b>How big a market needs to be</b></h2><span class="sec-num">03 · no official number exists</span></div>
+    <p>No company in this space — Costco, Sam's Club, BJ's, Landers, S&amp;R — has ever published a minimum population or trade-area threshold. <span class="tag unverified">unverified beyond this point, reliability noted per row</span></p>
+    <div class="tbl"><table>
+      <thead><tr><th>Source</th><th>Figure</th><th>Reliability</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Unverified blog (cites a former Costco exec)</td><td>150,000–250,000 within 10–15 miles</td><td><span class="tag unverified">low — flagged unreliable</span></td></tr>
+        <tr><td class="k">Unverified blog</td><td>200,000 within 5 miles + $75K median income</td><td><span class="tag unverified">low</span></td></tr>
+        <tr><td class="k"><b>BJ's Wholesale, real store data</b> (276 stores)</td><td>Low-volume cluster median trade-zone pop. <b>≈102,000</b>; suburban cluster <b>≈258,000</b></td><td><span class="tag estimate">higher — from real operating stores</span></td></tr>
+        <tr><td class="k">Smallest known Landers market: Naga City</td><td>City ≈209,000 · Metro ≈343,000</td><td><span class="tag estimate">medium — census is solid, "smallest by design" is not confirmed</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="soft">Rough working range across all of this: <b>≈100,000–250,000+</b> trade-area population. These are mostly U.S. figures (car-based catchment, U.S. incomes) — treat as order-of-magnitude, not a transferable rule.</p>
+  </section>
+
+  <!-- 04 -->
+  <section id="s04">
+    <div class="sec-head"><h2><b>Local population vs. precedent</b></h2><span class="sec-num">04 · 2020 PSA census</span></div>
+    <div class="barviz">
+      <div class="bv-row"><div class="bv-label">Bagabag</div><div class="bv-track"><div class="bv-fill" style="width:11.1%"><span class="bv-val">37,985</span></div></div></div>
+      <div class="bv-row"><div class="bv-label">Solano</div><div class="bv-track"><div class="bv-fill" style="width:19.0%"><span class="bv-val">65,287</span></div></div></div>
+      <div class="bv-row"><div class="bv-label">Bayombong</div><div class="bv-track"><div class="bv-fill" style="width:19.7%"><span class="bv-val">67,714</span></div></div></div>
+      <div class="bv-row"><div class="bv-label hi">3 towns, combined</div><div class="bv-track"><div class="bv-fill hi" style="width:49.8%"><span class="bv-val">170,986</span></div><div class="bv-ref" style="left:29.7%"><span class="bv-ref-label">BJ's floor · 102K</span></div></div></div>
+      <div class="bv-row"><div class="bv-label">Naga City</div><div class="bv-track"><div class="bv-fill" style="width:60.9%"><span class="bv-val">209,170</span></div></div></div>
+      <div class="bv-row"><div class="bv-label">Metro Naga</div><div class="bv-track"><div class="bv-fill" style="width:99.8%"><span class="bv-val">342,768</span></div></div></div>
+    </div>
+    <p class="soft">The dashed line is BJ's own lowest-volume store floor — real data, not a guess. Your combined market clears it, but sits well under the smallest confirmed Landers market (Naga).</p>
+    <div class="note"><b>Not captured by population alone.</b> Bayombong is the provincial capital — provincial government, Nueva Vizcaya State University's main campus, a regional hospital. These pull people from across the whole province (≈497,432) for reasons unrelated to shopping. Plausible, but unquantified. <span class="tag unverified">unverified</span></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s05">
+    <div class="sec-head"><h2><b>Two origin stories</b></h2><span class="sec-num">05 · same founder, different formats</span></div>
+    <h3>Walmart — the small-town discount store</h3>
+    <p>Sam Walton's first discount store opened in <b>1962 in Rogers, Arkansas</b>, a small town. Big chains ignored small towns; a good-sized store there could dominate with no competition. <span class="tag verified">verified</span></p>
+    <h3>The warehouse club — an urban lineage from day one</h3>
+    <p>Sol Price opened <b>Price Club in San Diego in 1976</b>. Walton visited it, was impressed, and modeled Sam's Club directly on it — the first Sam's Club opened in <b>1983 in Midwest City, Oklahoma</b>, part of the Oklahoma City metro area. Every link in that lineage (FedMart → Price Club → Sam's Club / Costco) started in an urban or metro market. <span class="tag verified">verified</span></p>
+    <div class="note"><b>Worth noting.</b> Same founder, two formats, two different starting conditions — the general discount store proved itself in a small town first; the warehouse club proved itself in a city first.</div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s06">
+    <div class="sec-head"><h2><b>Current scale, quantified</b></h2><span class="sec-num">06 · Shoppers' own POS/dashboard data</span></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Metric</th><th class="n">Value</th></tr></thead>
+      <tbody>
+        <tr><td class="k">SKUs ever registered in the catalog</td><td class="n">13,358 <span class="soft">(incl. many no longer sold)</span></td></tr>
+        <tr><td class="k"><b>Active SKUs (sold at least once this year)</b></td><td class="n"><b>5,257</b></td></tr>
+        <tr><td class="k">Revenue, trailing 90 days</td><td class="n">≈ ₱69.2M / 55,583 txns</td></tr>
+        <tr><td class="k">Average basket size</td><td class="n">≈ ₱1,245</td></tr>
+        <tr><td class="k">Active POS terminals</td><td class="n">4</td></tr>
+        <tr><td class="k">Physical store floor area</td><td class="n"><span class="tag unverified">not measured</span></td></tr>
+      </tbody>
+    </table></div>
+    <h3>A striking coincidence</h3>
+    <div class="barviz">
+      <div class="bv-row"><div class="bv-label">Costco</div><div class="bv-track"><div class="bv-fill" style="width:28.6%"><span class="bv-val">≈4,000</span></div></div></div>
+      <div class="bv-row"><div class="bv-label">Sam's Club</div><div class="bv-track"><div class="bv-fill" style="width:35.7%"><span class="bv-val">≈5,000</span></div></div></div>
+      <div class="bv-row"><div class="bv-label hi">Shoppers (active)</div><div class="bv-track"><div class="bv-fill hi" style="width:37.6%"><span class="bv-val">5,257</span></div></div></div>
+      <div class="bv-row"><div class="bv-label">BJ's</div><div class="bv-track"><div class="bv-fill" style="width:50.0%"><span class="bv-val">≈7,000</span></div></div></div>
+      <div class="bv-row"><div class="bv-label">Shoppers (full catalog)</div><div class="bv-track"><div class="bv-fill" style="width:95.4%"><span class="bv-val">13,358</span></div></div></div>
+    </div>
+    <div class="note gap-note"><b>Don't over-read this.</b> Matching headline SKU counts ≠ matching structure. The warehouse clubs' ~5,000 SKUs are deliberately curated for bulk, high-velocity items; Shoppers' 5,257 is likely a broad small-town assortment (sachets, small packs, daily odds and ends) that happens to land in the same range. Coincidental, not evidence of readiness.</div>
+    <h3>Two known gaps</h3>
+    <ul class="plain">
+      <li>Category data has a known sync issue between the central system and registers — ≈19% of this year's active SKUs sit in "uncategorized." Fix before trusting any category-concentration analysis.</li>
+      <li>No record of the store's actual floor area exists yet. Landers/S&amp;R run ≈8,000–12,900 m² — far larger than a typical small-town general store.</li>
+    </ul>
+  </section>
+
+  <!-- 07 -->
+  <section id="s07">
+    <div class="sec-head"><h2><b>"No rent" — what it solves</b></h2><span class="sec-num">07 · cost structure</span></div>
+    <p>Rent is <b>not</b> the dominant expense line here — cost of goods sold is. Widely cited figures put Costco's COGS at ≈88–89% of revenue, SG&amp;A (rent, labor, utilities, everything else) at ≈9%. <span class="tag estimate">estimate — order of magnitude is standard industry knowledge, exact split not checked against a primary filing this round</span></p>
+    <div class="segbar">
+      <div class="seg" style="flex:88;background:var(--level)">88%</div>
+      <div class="seg" style="flex:9;background:var(--pending)">9%</div>
+      <div class="seg" style="flex:3;background:var(--ink-faint)"></div>
+    </div>
+    <div class="seg-legend">
+      <span class="lg"><span class="sw" style="background:var(--level)"></span>Cost of goods ≈88%</span>
+      <span class="lg"><span class="sw" style="background:var(--pending)"></span>SG&amp;A, incl. rent ≈9%</span>
+      <span class="lg"><span class="sw" style="background:var(--ink-faint)"></span>Operating margin ≈3%</span>
+    </div>
+    <p class="soft">Rent lives inside the small orange slice. Owning the land removes that one line — not the giant blue one, and not the one-time cost of building at warehouse scale.</p>
+    <div class="rule-box">
+      <div class="rule-group">What "free land" doesn't cover</div>
+      <div class="rule"><b>1</b><span>Construction is a one-time capital cost, separate from rent — 8,000–12,900 m² is a different order of magnitude from a renovation budget.</span></div>
+      <div class="rule"><b>2</b><span>Whether the family's land is actually big enough for this scale is unknown.</span></div>
+      <div class="rule"><b>3</b><span>Property tax, building depreciation, and maintenance are real holding costs, just not "rent."</span></div>
+      <div class="rule"><b>4</b><span>Working capital for bulk inventory purchasing is a separate capital need entirely.</span></div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s08">
+    <div class="sec-head"><h2><b>The hot-food question</b></h2><span class="sec-num">08</span></div>
+    <p>Both Landers and S&amp;R already run in-store food service as a customer draw — matching the globally documented Costco playbook: the famous $1.50 hot dog combo, priced at or below cost for over 40 years, to pull people in and keep them browsing longer. <span class="tag verified">verified — company statements, trade press</span></p>
+    <p>The next link — that extra browsing time leads to unplanned purchases — is widely repeated but rests mostly on anecdote, not a published, measured conversion rate. <span class="tag unverified">low confidence — plausible, not proven</span></p>
+    <div class="note"><b>An instructive reversal.</b> Costco used to let non-members use its food court specifically to draw them toward signing up — then later restricted it to members only. S&amp;R currently does the opposite. There's no single right answer: whether food service is an <i>acquisition funnel</i> (open door) or a <i>retention perk</i> (members only) is a deliberate choice, not a default.</div>
+    <div class="note gap-note"><b>The capability gap.</b> Shoppers has no hot-food infrastructure today — no kitchen, no sanitary permitting, no trained food-service staff. A genuinely new operational capability, not an add-on. A separate café-costing exercise elsewhere is a usable starting <i>methodology</i> (ingredient ratio, labor structure) — but the actual numbers need rebuilding: that model is slow/social/evening-oriented, a warehouse food counter is high-volume/fast-turnover/loss-leader by design.</div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s09">
+    <div class="sec-head"><h2><b>Still unknown</b></h2><span class="sec-num">09 · what to check next</span></div>
+    <ol class="plain">
+      <li>Does anyone here already drive elsewhere specifically to shop in bulk? A stronger demand signal than population math alone.</li>
+      <li>What's the real household income spread in Nueva Vizcaya, or at minimum in Shoppers' own customer base — S&amp;R explicitly targets "upper middle class."</li>
+      <li>What are the real travel times/habits between Solano, Bayombong, Bagabag — the population figures assume people make the trip.</li>
+      <li>What does Shoppers' current SKU-level revenue concentration actually look like — answerable now from existing systems, not yet pulled.</li>
+      <li>What is Shoppers' actual floor area, and how big is the land earmarked for this — needed before footprint feasibility means anything.</li>
+      <li>Should a food counter be an acquisition funnel (S&amp;R) or a retention perk (Costco)? A decision to make on purpose.</li>
+    </ol>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><h2><b>Sources</b></h2><span class="sec-num">10</span></div>
+    <ol class="plain">
+      <li><a href="https://en.wikipedia.org/wiki/Landers_Superstore">Landers Superstore — Wikipedia</a></li>
+      <li><a href="https://en.wikipedia.com/wiki/S%26R_Membership_Shopping">S&amp;R Membership Shopping — Wikipedia</a></li>
+      <li><a href="https://www.maya.ph/stories/why-landers-superstores-are-becoming-more-popular-in-provincial-cities">Why Landers superstores are becoming more popular in provincial cities — Maya.ph</a></li>
+      <li><a href="https://business.inquirer.net/?p=474537">Landers Superstore opens 13th store in Naga — Inquirer</a></li>
+      <li><a href="https://www.tastingtable.com/2033767/why-costco-food-court-cheap/">Why Costco Keeps Its Food Court Prices So Low — Tasting Table</a></li>
+      <li><a href="https://www.eastidahonews.com/2024/03/behind-costcos-1-50-hot-dog-strategy/">Behind Costco's $1.50 hot dog strategy — East Idaho News</a></li>
+      <li><a href="https://www.growthfactor.ai/newsletter/bjs-has-3-site-models-texas-tests-2">BJ's has 3 site models — GrowthFactor</a></li>
+      <li><a href="https://www.scrapehero.com/research/trade-area-studies/sams-club-usa/">Sam's Club trade area studies — ScrapeHero</a></li>
+      <li><a href="https://www.philatlas.com/luzon/r02/nueva-vizcaya/solano.html">Solano, Nueva Vizcaya — PhilAtlas</a></li>
+      <li><a href="https://www.philatlas.com/luzon/r02/nueva-vizcaya/bayombong.html">Bayombong, Nueva Vizcaya — PhilAtlas</a></li>
+      <li><a href="https://www.philatlas.com/luzon/r02/nueva-vizcaya/bagabag.html">Bagabag, Nueva Vizcaya — PhilAtlas</a></li>
+      <li><a href="https://corporate.walmart.com/about/samsclub/sams-club-history">Sam's Club history — Walmart Corporate</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Price_Club">Price Club — Wikipedia</a></li>
+      <li>Shoppers internal POS / dashboard records — accessed directly, not a public source.</li>
+    </ol>
+  </section>
+
+  <footer>Private research notes, not investment or legal advice. Last updated 2026-12-23. · <a href="/">kuoforit.github.io</a></footer>
+</main>
+</div>
+
+<script>
+  try{
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+    if('IntersectionObserver' in window && sections.length){
+      var observer = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          var link = map[entry.target.id];
+          if(!link) return;
+          if(entry.isIntersecting){
+            links.forEach(function(a){ a.classList.remove('active'); });
+            link.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+      sections.forEach(function(s){ observer.observe(s); });
+    }
+  }catch(e){}
+</script>
+<script>
+  (function(){
+    try{
+      var THEME_KEY = 'warehouse-club-notes-theme';
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var mql = window.matchMedia('(prefers-color-scheme: dark)');
+      var MOON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      var SUN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      function effectiveTheme(){
+        var explicit = root.getAttribute('data-theme');
+        if(explicit === 'dark' || explicit === 'light') return explicit;
+        return mql.matches ? 'dark' : 'light';
+      }
+      function render(theme){
+        if(!btn) return;
+        btn.innerHTML = theme === 'dark' ? SUN : MOON;
+        btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+      var saved = null;
+      try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+      if(saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+      render(effectiveTheme());
+      if(btn){
+        btn.addEventListener('click', function(){
+          var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+          render(next);
+        });
+      }
+      try{
+        mql.addEventListener('change', function(){
+          if(!root.getAttribute('data-theme')) render(effectiveTheme());
+        });
+      }catch(e){}
+    }catch(e){}
+  })();
+</script>
+</body>
+</html>
