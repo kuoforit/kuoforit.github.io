@@ -8,8 +8,20 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&display=swap');
 
-  /* Palette matched to kuoforit.github.io (risotto theme, tokyo-night-light), same tokens as /lgr-notes/ */
+  /* Dark (Tokyo Night) is the default, matched to kuoforit.github.io, same tokens as /lgr-notes/. Light is opt-in via the toggle. */
   :root{
+    --ground:#1A1B26; --surface:#212330; --surface-2:#2B2E42; --line:#A9B1D630;
+    --ink:#C0CAF5; --ink-soft:#9AA5CE; --ink-faint:#7982B0;
+
+    --level:#7AA2F7; --level-soft:#7AA2F724;
+    --confirm:#9ECE6A; --confirm-soft:#9ECE6A20;
+    --pending:#E0AF68; --pending-soft:#E0AF6822;
+    --reaction:#F7768E; --reaction-soft:#F7768E1e;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"]{
     --ground:      #D5D6DB;
     --surface:     #CBCCD1;
     --surface-2:   #DFE0E5;
@@ -18,34 +30,17 @@
     --ink-soft:    #4C505E;
     --ink-faint:   #6B6E7C;
 
-    --level:       #34548A;   /* structure: flow, rules, links */
+    --level:       #34548A;
     --level-soft:  #34548A22;
-    --confirm:     #485E30;   /* weekend / relaxed */
+    --confirm:     #485E30;
     --confirm-soft:#485E301e;
-    --pending:     #965027;   /* time-of-day tags */
+    --pending:     #965027;
     --pending-soft:#96502720;
     --reaction:    #8C4351;
     --reaction-soft:#8C43511c;
 
     --shadow: 0 1px 2px rgba(52,59,89,.08), 0 8px 24px -12px rgba(52,59,89,.16);
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --ground:#1A1B26; --surface:#212330; --surface-2:#2B2E42; --line:#A9B1D630;
-      --ink:#C0CAF5; --ink-soft:#9AA5CE; --ink-faint:#7982B0;
-      --level:#7AA2F7; --level-soft:#7AA2F724; --confirm:#9ECE6A; --confirm-soft:#9ECE6A20;
-      --pending:#E0AF68; --pending-soft:#E0AF6822; --reaction:#F7768E; --reaction-soft:#F7768E1e;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
-      color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"]{
-    --ground:#1A1B26; --surface:#212330; --surface-2:#2B2E42; --line:#A9B1D630;
-    --ink:#C0CAF5; --ink-soft:#9AA5CE; --ink-faint:#7982B0;
-    --level:#7AA2F7; --level-soft:#7AA2F724; --confirm:#9ECE6A; --confirm-soft:#9ECE6A20;
-    --pending:#E0AF68; --pending-soft:#E0AF6822; --reaction:#F7768E; --reaction-soft:#F7768E1e;
-    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   *{box-sizing:border-box;}
@@ -497,13 +492,11 @@
       var THEME_KEY = 'taipei-guide-theme';
       var root = document.documentElement;
       var btn = document.getElementById('theme-toggle');
-      var mql = window.matchMedia('(prefers-color-scheme: dark)');
       var MOON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       var SUN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
       function effectiveTheme(){
         var explicit = root.getAttribute('data-theme');
-        if(explicit === 'dark' || explicit === 'light') return explicit;
-        return mql.matches ? 'dark' : 'light';
+        return explicit === 'light' ? 'light' : 'dark';
       }
       function render(theme){
         if(!btn) return;
@@ -522,11 +515,6 @@
           render(next);
         });
       }
-      try{
-        mql.addEventListener('change', function(){
-          if(!root.getAttribute('data-theme')) render(effectiveTheme());
-        });
-      }catch(e){}
     }catch(e){}
   })();
 </script>
