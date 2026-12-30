@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Taipei Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&display=swap');
+
+  /* Palette matched to kuoforit.github.io (risotto theme, tokyo-night-light), same tokens as /lgr-notes/ */
+  :root{
+    --ground:      #D5D6DB;
+    --surface:     #CBCCD1;
+    --surface-2:   #DFE0E5;
+    --line:        #343B5930;
+    --ink:         #343B59;
+    --ink-soft:    #4C505E;
+    --ink-faint:   #6B6E7C;
+
+    --level:       #34548A;   /* structure: flow, rules, links */
+    --level-soft:  #34548A22;
+    --confirm:     #485E30;   /* weekend / relaxed */
+    --confirm-soft:#485E301e;
+    --pending:     #965027;   /* time-of-day tags */
+    --pending-soft:#96502720;
+    --reaction:    #8C4351;
+    --reaction-soft:#8C43511c;
+
+    --shadow: 0 1px 2px rgba(52,59,89,.08), 0 8px 24px -12px rgba(52,59,89,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#1A1B26; --surface:#212330; --surface-2:#2B2E42; --line:#A9B1D630;
+      --ink:#C0CAF5; --ink-soft:#9AA5CE; --ink-faint:#7982B0;
+      --level:#7AA2F7; --level-soft:#7AA2F724; --confirm:#9ECE6A; --confirm-soft:#9ECE6A20;
+      --pending:#E0AF68; --pending-soft:#E0AF6822; --reaction:#F7768E; --reaction-soft:#F7768E1e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#1A1B26; --surface:#212330; --surface-2:#2B2E42; --line:#A9B1D630;
+    --ink:#C0CAF5; --ink-soft:#9AA5CE; --ink-faint:#7982B0;
+    --level:#7AA2F7; --level-soft:#7AA2F724; --confirm:#9ECE6A; --confirm-soft:#9ECE6A20;
+    --pending:#E0AF68; --pending-soft:#E0AF6822; --reaction:#F7768E; --reaction-soft:#F7768E1e;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.55);
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:'Fira Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{ color:var(--level); }
+  :focus-visible{ outline:2px solid var(--level); outline-offset:2px; }
+
+  .layout{
+    display:grid; grid-template-columns:196px minmax(0,860px); gap:56px;
+    max-width:1112px; margin:0 auto; padding:72px 24px 120px; align-items:start;
+  }
+  .wrap{ min-width:0; }
+
+  .toc{ position:sticky; top:48px; display:flex; flex-direction:column; gap:1px; max-height:calc(100vh - 96px); overflow-y:auto; }
+  .toc-title{ font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); margin-bottom:6px; }
+  .toc-group{ font-size:9.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-faint); opacity:.75; margin:14px 0 4px; }
+  .toc-group:first-of-type{ margin-top:4px; }
+  .toc a{
+    display:block; padding:4px 0 4px 12px; margin-left:-13px; border-left:2px solid transparent;
+    font-size:12.5px; line-height:1.4; color:var(--ink-soft); text-decoration:none;
+  }
+  .toc a:hover{ color:var(--ink); }
+  .toc a.active{ color:var(--level); border-left-color:var(--level); font-weight:600; }
+  .toc .num{ color:var(--ink-faint); margin-right:6px; }
+  .toc a.active .num{ color:var(--level); }
+
+  .toolbar{ position:fixed; top:16px; right:16px; z-index:50; display:inline-flex; gap:8px; }
+  .hud-btn{
+    display:inline-flex; align-items:center; justify-content:center; padding:6px 9px; line-height:0;
+    border-radius:3px; border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    cursor:pointer; box-shadow:var(--shadow);
+  }
+  .hud-btn:hover{ color:var(--level); border-color:var(--level); }
+  @media (max-width:560px){ .toolbar{ top:8px; right:8px; } }
+  @media (max-width:980px){
+    .layout{ grid-template-columns:1fr; padding-top:48px; padding-inline:16px; }
+    .toc{ display:none; }
+  }
+
+  .eyebrow{ font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 14px; }
+  h1{ font-size:36px; font-weight:700; letter-spacing:-0.01em; line-height:1.14; margin:0 0 14px; text-wrap:balance; }
+  .lede{ color:var(--ink-soft); font-size:15.5px; max-width:66ch; margin:0 0 8px; }
+  .lede b{ color:var(--ink); font-weight:600; }
+  .note{ margin:0 0 16px; padding:14px 16px; border-left:3px solid var(--pending); background:var(--pending-soft); border-radius:0 3px 3px 0; font-size:13.5px; color:var(--ink); }
+  .note b{ color:var(--pending); }
+
+  section{ margin-bottom:56px; scroll-margin-top:24px; }
+  .sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:24px; }
+  h2{ font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); margin:0; }
+  h2 b{ color:var(--ink); }
+  .sec-num{ font-size:11px; color:var(--ink-faint); white-space:nowrap; }
+  p{ margin:0 0 14px; max-width:68ch; }
+  p.soft{ color:var(--ink-soft); }
+
+  .map-embed{ width:100%; aspect-ratio:16/8; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--surface-2); box-shadow:var(--shadow); }
+  .map-embed iframe{ width:100%; height:100%; border:0; display:block; }
+
+  .cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:20px; margin:0 0 8px; }
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:7px; overflow:hidden;
+    display:flex; flex-direction:column; box-shadow:var(--shadow);
+  }
+  .card-photo{ aspect-ratio:4/3; width:100%; object-fit:cover; display:block; background:var(--surface-2); }
+  .card-body{ padding:14px 16px 16px; display:flex; flex-direction:column; gap:9px; flex:1; }
+  .card-title{ font-size:14.5px; font-weight:700; color:var(--ink); margin:0; line-height:1.3; }
+  .card-title .cn{ font-weight:400; color:var(--ink-faint); font-size:12.5px; }
+  .card-blurb{ font-size:12.5px; color:var(--ink-soft); margin:0; flex:1; }
+  .card-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .card-tag{ display:inline-flex; font-size:9.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; padding:3px 8px; border-radius:4px; background:var(--pending-soft); color:var(--pending); white-space:nowrap; }
+  .card-tag.weekend{ background:var(--confirm-soft); color:var(--confirm); }
+  .card-map-btn{
+    display:inline-flex; align-items:center; gap:6px; align-self:flex-start; margin-top:2px;
+    padding:7px 11px; border-radius:4px; border:1px solid var(--line); background:var(--surface-2);
+    color:var(--level); font-size:12px; font-weight:600; text-decoration:none;
+  }
+  .card-map-btn:hover{ border-color:var(--level); }
+  .card-map-btn svg{ flex-shrink:0; }
+
+  details.credits{ border:1px solid var(--line); border-radius:6px; background:var(--surface); padding:4px 16px; }
+  details.credits summary{ cursor:pointer; padding:10px 0; font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  details.credits ol{ margin:0 0 14px; padding-left:20px; font-size:11.5px; color:var(--ink-faint); }
+  details.credits li{ margin-bottom:5px; }
+
+  footer{ border-top:1px solid var(--line); padding-top:18px; font-size:12px; color:var(--ink-faint); margin-top:8px; }
+  @media (max-width:560px){
+    h1{ font-size:28px; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="theme-toggle" class="hud-btn" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <a href="#s00"><span class="num">·</span>Overview map</a>
+  <div class="toc-group">In the city</div>
+  <a href="#s01"><span class="num">01</span>City highlights</a>
+  <div class="toc-group">Out of the city</div>
+  <a href="#s02"><span class="num">02</span>Mountain &amp; coast day trips</a>
+  <a href="#s03"><span class="num">03</span>Beitou hot springs</a>
+  <a href="#s04"><span class="num">04</span>Tamsui riverside</a>
+  <div class="toc-group">After dark</div>
+  <a href="#s05"><span class="num">05</span>Evening &amp; night markets</a>
+</nav>
+
+<main class="wrap">
+  <div class="eyebrow">Taipei, Taiwan · a running list for visiting friends</div>
+  <h1>Taipei Guide</h1>
+  <p class="lede">The spots I keep recommending whenever someone's about to visit Taipei. English name first, <span style="color:var(--ink-faint)">Chinese name in brackets</span> so you can show it to a taxi driver or type it into a map yourself.</p>
+  <p class="lede">Each card has a <b>View on Google Maps</b> button with the real address — tap it on your phone and it opens directions straight from wherever you are.</p>
+
+  <!-- 00 -->
+  <section id="s00">
+    <div class="sec-head"><h2><b>Overview map</b></h2><span class="sec-num">all 13 spots</span></div>
+    <div class="map-embed">
+      <!-- OVERVIEW_MAP_EMBED: replace this src with a Google My Maps embed URL (see taipei-guide-mymaps-import.csv) to show all 13 pins at once. -->
+      <iframe src="https://www.google.com/maps?q=Taipei,Taiwan&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="s01">
+    <div class="sec-head"><h2><b>City highlights</b></h2><span class="sec-num">01 · no car needed, all on the MRT</span></div>
+    <div class="cards">
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Chiang_Kai-shek_memorial_amk.jpg/960px-Chiang_Kai-shek_memorial_amk.jpg" alt="Chiang Kai-shek Memorial Hall, a white memorial building with a blue roof">
+        <div class="card-body">
+          <p class="card-title">Chiang Kai-shek Memorial Hall <span class="cn">(中正紀念堂)</span></p>
+          <p class="card-blurb">A vast white memorial with a brilliant blue octagonal roof. Catch the honor-guard changing ceremony on the main floor, on the hour.</p>
+          <div class="card-tags"><span class="card-tag">Guard change: on the hour</span></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Chiang+Kai-shek+Memorial+Hall%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/201912_%E5%9C%8B%E7%AB%8B%E6%95%85%E5%AE%AE%E5%8D%9A%E7%89%A9%E9%99%A2_%E5%BB%A3%E5%A0%B42.jpg/960px-201912_%E5%9C%8B%E7%AB%8B%E6%95%85%E5%AE%AE%E5%8D%9A%E7%89%A9%E9%99%A2_%E5%BB%A3%E5%A0%B42.jpg" alt="National Palace Museum building and plaza">
+        <div class="card-body">
+          <p class="card-title">National Palace Museum <span class="cn">(故宮)</span></p>
+          <p class="card-blurb">One of the world's largest collections of Chinese imperial art and antiquities. The jadeite cabbage and the meat-shaped stone are the two everyone lines up for.</p>
+          <div class="card-tags"></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=National+Palace+Museum%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Taipei_101_2009_amk.jpg/960px-Taipei_101_2009_amk.jpg" alt="Taipei 101 skyscraper">
+        <div class="card-body">
+          <p class="card-title">Taipei 101 / Xinyi District <span class="cn">(台北101/信義商圈)</span></p>
+          <p class="card-blurb">Taiwan's iconic supertall tower, with an observatory deck and a 660-ton wind damper you can see. Xinyi around its base is Taipei's glossiest shopping-and-dining neighborhood.</p>
+          <div class="card-tags"><span class="card-tag">Best at night</span></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Taipei+101%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s02">
+    <div class="sec-head"><h2><b>Mountain &amp; coast day trips</b></h2><span class="sec-num">02 · rent a car or grab a driver</span></div>
+    <div class="note"><b>Easy to combine:</b> Jiufen, Shifen and Yehliu are all on the same side of the mountains, within about 30 minutes of each other — a good one-day loop. Qingtiangang is its own, separate trip up Yangmingshan.</div>
+    <div class="cards">
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/A-mei_Tea_House.jpg/960px-A-mei_Tea_House.jpg" alt="Jiufen's lantern-lit teahouse alley at dusk">
+        <div class="card-body">
+          <p class="card-title">Jiufen Old Street <span class="cn">(九份)</span></p>
+          <p class="card-blurb">A steep hillside town built for gold mining, now known for its narrow lantern-lit alley of teahouses overlooking the coast.</p>
+          <div class="card-tags"><span class="card-tag">Best at dusk</span><span class="card-tag">Crowded weekends</span></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Jiufen+Old+Street%2C+Ruifang+District%2C+New+Taipei+City%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Two_women_holding_sky_lantern_on_the_rail_track_in_Shifen.jpg/960px-Two_women_holding_sky_lantern_on_the_rail_track_in_Shifen.jpg" alt="Releasing a sky lantern on the railway tracks at Shifen">
+        <div class="card-body">
+          <p class="card-title">Shifen <span class="cn">(十分天燈)</span></p>
+          <p class="card-blurb">Write a wish on a paper sky lantern and release it from the old railway tracks, then walk a few minutes to Shifen Waterfall.</p>
+          <div class="card-tags"></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Shifen+Old+Street%2C+Pingxi+District%2C+New+Taipei+City%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/20190415_Yehliu_geopark_rock_formations-1.jpg/960px-20190415_Yehliu_geopark_rock_formations-1.jpg" alt="Wind-eroded rock formations at Yehliu Geopark">
+        <div class="card-body">
+          <p class="card-title">Yehliu Geopark <span class="cn">(野柳地質公園)</span></p>
+          <p class="card-blurb">A coastal park of wind- and wave-carved rock formations, including the famous mushroom-shaped "Queen's Head."</p>
+          <div class="card-tags"></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Yehliu+Geopark%2C+Wanli+District%2C+New+Taipei+City%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Water_buffalo_on_Qingtiangang_Grassland_2021-01-04.jpg/960px-Water_buffalo_on_Qingtiangang_Grassland_2021-01-04.jpg" alt="Water buffalo grazing on Qingtiangang Grassland">
+        <div class="card-body">
+          <p class="card-title">Qingtiangang, Yangmingshan <span class="cn">(擎天崗・冷水坑)</span></p>
+          <p class="card-blurb">A volcanic grassland plateau in Yangmingshan National Park where water buffalo graze freely, with the milky sulfur springs of Cold Water Pit a short drive below.</p>
+          <div class="card-tags"><span class="card-tag">Best on a clear day</span></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Qingtiangang%2C+Yangmingshan+National+Park%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s03">
+    <div class="sec-head"><h2><b>Beitou hot springs</b></h2><span class="sec-num">03 · 30 min from downtown on the MRT</span></div>
+    <div class="cards">
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Beitou_Hotspring_Museum_2015.jpg/960px-Beitou_Hotspring_Museum_2015.jpg" alt="Beitou Hot Spring Museum, a Japanese-era bathhouse building">
+        <div class="card-body">
+          <p class="card-title">Beitou Hot Spring Museum <span class="cn">(北投溫泉博物館)</span></p>
+          <p class="card-blurb">A Japanese-era public bathhouse turned free museum, telling the story of how Beitou became Taiwan's best-known hot spring town.</p>
+          <div class="card-tags"></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Beitou+Hot+Spring+Museum%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Beitou_Thermal_Valley.jpg/960px-Beitou_Thermal_Valley.jpg" alt="Beitou Thermal Valley, a steaming green hot spring lake">
+        <div class="card-body">
+          <p class="card-title">Beitou Thermal Valley <span class="cn">(地熱谷)</span></p>
+          <p class="card-blurb">A steaming, mineral-green hot spring lake right in the middle of the neighborhood — the source of Beitou's hot water, and its nickname "Hell Valley."</p>
+          <div class="card-tags"></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Beitou+Thermal+Valley%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s04">
+    <div class="sec-head"><h2><b>Tamsui riverside</b></h2><span class="sec-num">04 · end of the MRT red line</span></div>
+    <div class="cards">
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Tamsui_Old_Street_Buildings_08.23_%286%29.jpg/960px-Tamsui_Old_Street_Buildings_08.23_%286%29.jpg" alt="Tamsui Old Street buildings along the riverfront">
+        <div class="card-body">
+          <p class="card-title">Tamsui Old Street <span class="cn">(淡水老街)</span></p>
+          <p class="card-blurb">A riverside old street for street food and souvenirs, best timed for the view everyone comes for: sunset over the Tamsui River.</p>
+          <div class="card-tags"><span class="card-tag weekend">Weekends</span><span class="card-tag">Sunset</span></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Tamsui+Old+Street%2C+New+Taipei+City%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s05">
+    <div class="sec-head"><h2><b>Evening &amp; night markets</b></h2><span class="sec-num">05 · come hungry</span></div>
+    <div class="cards">
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/%E5%BE%9E%E5%B1%88%E8%87%A3%E6%B0%8F%E8%A5%BF%E9%96%80%E9%96%80%E5%B8%82%E5%88%B0%E9%8C%A2%E6%AB%83%E5%8F%B0%E5%8C%97%E4%B8%AD%E8%8F%AF%E6%96%B0%E9%A4%A8_20211204.jpg/960px-%E5%BE%9E%E5%B1%88%E8%87%A3%E6%B0%8F%E8%A5%BF%E9%96%80%E9%96%80%E5%B8%82%E5%88%B0%E9%8C%A2%E6%AB%83%E5%8F%B0%E5%8C%97%E4%B8%AD%E8%8F%AF%E6%96%B0%E9%A4%A8_20211204.jpg" alt="Ximending shopping district street scene">
+        <div class="card-body">
+          <p class="card-title">Ximending <span class="cn">(西門町商圈)</span></p>
+          <p class="card-blurb">Taipei's youth fashion and entertainment district — a smaller, scrappier Shibuya, with street performers, theaters, and endless small shops.</p>
+          <div class="card-tags"><span class="card-tag">Evening</span></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ximending%2C+Wanhua+District%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Holiday_Shopping_at_Marais_Boutique_Store_and_Cafe_in_Zhongshan_District%2C_Taipei_-_51760095961.jpg/960px-Holiday_Shopping_at_Marais_Boutique_Store_and_Cafe_in_Zhongshan_District%2C_Taipei_-_51760095961.jpg" alt="A boutique store and cafe in the Zhongshan shopping area">
+        <div class="card-body">
+          <p class="card-title">Zhongshan Shopping Area <span class="cn">(中山商圈)</span></p>
+          <p class="card-blurb">A quieter, design-forward shopping strip of boutiques and cafés around Zhongshan MRT — a good wind-down after a busier day.</p>
+          <div class="card-tags"><span class="card-tag">Evening</span></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Zhongshan+MRT+Station%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img class="card-photo" loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg/960px-East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg" alt="East entrance gate of Raohe Street Night Market, lit up at night">
+        <div class="card-body">
+          <p class="card-title">Raohe Street Night Market <span class="cn">(饒河夜市)</span></p>
+          <p class="card-blurb">One of Taipei's oldest night markets, running the length of one street. Line up at the entrance for the legendary black pepper buns.</p>
+          <div class="card-tags"><span class="card-tag">Evening</span></div>
+          <a class="card-map-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Raohe+Street+Night+Market%2C+Taipei%2C+Taiwan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>View on Google Maps</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <details class="credits">
+    <summary>Photo credits (Wikimedia Commons, CC-licensed)</summary>
+    <ol>
+      <li>Chiang Kai-shek Memorial Hall — AngMoKio, <a href="https://commons.wikimedia.org/wiki/File:Chiang_Kai-shek_memorial_amk.jpg" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+      <li>National Palace Museum — Tslai, <a href="https://commons.wikimedia.org/wiki/File:201912_%E5%9C%8B%E7%AB%8B%E6%95%85%E5%AE%AE%E5%8D%9A%E7%89%A9%E9%99%A2_%E5%BB%A3%E5%A0%B42.jpg" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+      <li>Taipei 101 — AngMoKio, <a href="https://commons.wikimedia.org/wiki/File:Taipei_101_2009_amk.jpg" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+      <li>Jiufen (A-mei Tea House) — lumoplank, public domain (CC0)</li>
+      <li>Shifen sky lantern — xiquinhosilva, <a href="https://commons.wikimedia.org/wiki/File:Two_women_holding_sky_lantern_on_the_rail_track_in_Shifen.jpg" target="_blank" rel="noopener">CC BY 2.0</a></li>
+      <li>Yehliu Geopark — Balon Greyjoy, public domain (CC0)</li>
+      <li>Qingtiangang water buffalo — photographer not credited on Commons, free-use license</li>
+      <li>Beitou Hot Spring Museum — Wing1990hk, <a href="https://commons.wikimedia.org/wiki/File:Beitou_Hotspring_Museum_2015.jpg" target="_blank" rel="noopener">CC BY 3.0</a></li>
+      <li>Beitou Thermal Valley — Andrewhaimerl, <a href="https://commons.wikimedia.org/wiki/File:Beitou_Thermal_Valley.jpg" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+      <li>Tamsui Old Street — Supanut Arunoprayote, <a href="https://commons.wikimedia.org/wiki/File:Tamsui_Old_Street_Buildings_08.23_(6).jpg" target="_blank" rel="noopener">CC BY 4.0</a></li>
+      <li>Ximending — Mrmarkertw, <a href="https://commons.wikimedia.org/wiki/File:%E5%BE%9E%E5%B1%88%E8%87%A3%E6%B0%8F%E8%A5%BF%E9%96%80%E9%96%80%E5%B8%82%E5%88%B0%E9%8C%A2%E6%AB%83%E5%8F%B0%E5%8C%97%E4%B8%AD%E8%8F%AF%E6%96%B0%E9%A4%A8_20211204.jpg" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+      <li>Zhongshan District — midnightbreakfastcafe, <a href="https://commons.wikimedia.org/wiki/File:Holiday_Shopping_at_Marais_Boutique_Store_and_Cafe_in_Zhongshan_District,_Taipei_-_51760095961.jpg" target="_blank" rel="noopener">CC BY 2.0</a></li>
+      <li>Raohe Street Night Market — Fauzty, <a href="https://commons.wikimedia.org/wiki/File:East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    </ol>
+  </details>
+
+  <footer>A personal list, not a travel agency. Swap in your own photos any time — the originals here are just free stand-ins. · <a href="/">kuoforit.github.io</a></footer>
+</main>
+</div>
+
+<script>
+  try{
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+    if('IntersectionObserver' in window && sections.length){
+      var observer = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          var link = map[entry.target.id];
+          if(!link) return;
+          if(entry.isIntersecting){
+            links.forEach(function(a){ a.classList.remove('active'); });
+            link.classList.add('active');
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+      sections.forEach(function(s){ observer.observe(s); });
+    }
+  }catch(e){}
+</script>
+<script>
+  (function(){
+    try{
+      var THEME_KEY = 'taipei-guide-theme';
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var mql = window.matchMedia('(prefers-color-scheme: dark)');
+      var MOON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      var SUN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      function effectiveTheme(){
+        var explicit = root.getAttribute('data-theme');
+        if(explicit === 'dark' || explicit === 'light') return explicit;
+        return mql.matches ? 'dark' : 'light';
+      }
+      function render(theme){
+        if(!btn) return;
+        btn.innerHTML = theme === 'dark' ? SUN : MOON;
+        btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+      var saved = null;
+      try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+      if(saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+      render(effectiveTheme());
+      if(btn){
+        btn.addEventListener('click', function(){
+          var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+          render(next);
+        });
+      }
+      try{
+        mql.addEventListener('change', function(){
+          if(!root.getAttribute('data-theme')) render(effectiveTheme());
+        });
+      }catch(e){}
+    }catch(e){}
+  })();
+</script>
+</body>
+</html>
